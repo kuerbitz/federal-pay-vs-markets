@@ -131,6 +131,14 @@ def fetch(name, candidates, folder):
     print(f"MISSING {folder}/{name}")
 
 
+# The President's annual pay Executive Order carries both schedules (Schedule 1 = GS,
+# uniformed-services schedule = military basic pay). Text copies: the White House PDF and the
+# Federal Register public-inspection PDF (the printed Federal Register uses images).
+PI = "https://public-inspection.federalregister.gov/{}.pdf"
+EO_DOCS = {2003: "03-464", 2009: "E8-30700", 2011: "2010-32960", 2013: "2013-08626", 2020: "2019-28286",
+           2021: "2021-00040", 2023: "2022-28474", 2026: "2025-23844"}
+EO_EXTRA = {2026: ["https://www.whitehouse.gov/wp-content/uploads/2025/12/2025PayTables.eo_.TABLES.pdf"]}
+
 # second source for every year: OSD Military Compensation site (militarypay.defense.gov), archived
 for _name in list(MIL):
     _y = _name[4:8]
@@ -138,9 +146,20 @@ for _name in list(MIL):
         MIL[_name].append(MPAY + _y)
 
 
+for _y, _doc in EO_DOCS.items():
+    _eo = EO_EXTRA.get(_y, []) + [PI.format(_doc)]
+    _k = f"MIL_{_y}.pdf"
+    MIL[_k] = MIL.get(_k, []) + _eo
+
+
+def gs_candidates_all(y):
+    return gs_candidates(y) + (EO_EXTRA.get(y, []) + [PI.format(EO_DOCS[y])] if y in EO_DOCS else [])
+
+
 if __name__ == "__main__":
     for name, cands in MIL.items():
-        fetch(name, cands, "military")
+        eo = [c for c in cands if "federalregister" in c or "whitehouse" in c]
+        fetch(name, eo + [c for c in cands if c not in eo], "military")
     for y in range(2003, time.gmtime().tm_year + 1):
-        fetch(f"GS_{y}.pdf", gs_candidates(y), "gs")
+        fetch(f"GS_{y}.pdf", gs_candidates_all(y), "gs")
     sys.stdout.flush()
