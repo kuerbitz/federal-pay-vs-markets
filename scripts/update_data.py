@@ -1,0 +1,166 @@
+"""Daily refresh: download market and price data from official sources and combine it
+with the parsed pay tables into data/data.json, which the web page reads.
+
+Sources (all official, all free, no API keys):
+  TSP share prices  - tsp.gov share-price history CSV (G, F, C, S, I funds).
+                      TSP funds reinvest all income in the share price, so the price
+                      series is already a total return; nothing to adjust.
+  CPI-U             - U.S. Bureau of Labor Statistics API, series CUUR0000SA0
+                      (all items, U.S. city average, not seasonally adjusted).
+  ECI               - BLS API, series CIU2020000000000I (Employment Cost Index,
+                      wages and salaries, private industry, index). By law this
+                      index sets the default size of both the military and the GS raise.
+  Treasury yields   - U.S. Treasury daily par yield curve (nominal) and real yield
+                      curve (TIPS) CSVs. 5-year breakeven inflation = nominal - real.
+  Pay tables        - data/gs_base.csv and data/mil_base.csv (built by
+                      parse_pay_tables.py from the saved OPM and DFAS originals).
+
+Course conventions applied here: every return and rate is a continuously compounded
+(log) rate; Treasury yields (semiannual bond-equivalent) are converted to continuous
+compounding with r_cc = 2 * ln(1 + y/2).
+"""
+import csv, datetime as dt, io, json, math, os, sys, time, urllib.request
+
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+BASE_DATE = "2003-12-31"   # every cumulative series starts here (= 0)
+FUNDS = ["G Fund", "F Fund", "C Fund", "S Fund", "I Fund"]
+WARN = []
+
+
+def get(url, tries=4, timeout=90):
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except Exception as e:
+            print(f"  retry {i + 1}: {url[:120]} ({e})")
+            time.sleep(5 * (i + 1))
+    raise RuntimeError(f"download failed: {url}")
+
+
+# ------------------------------------------------------------------ TSP
+def tsp():
+    body = get("https://www.tsp.gov/data/fund-price-history.csv").decode("utf-8-sig")
+    rows = list(csv.DictReader(io.StringIO(body)))
+    out = {f: [] for f in FUNDS}
+    for r in sorted(rows, key=lambda r: r["Date"]):
+        for f in FUNDS:
+            v = (r.get(f) or "").strip()
+            if v:
+                out[f].append([r["Date"], round(float(v), 4)])
+    for f in FUNDS:
+        if len(out[f]) < 1000 or out[f][-1][0] < (dt.date.today() - dt.timedelta(days=10)).isoformat():
+            raise ValueError(f"TSP {f}: too few or stale rows")
+    print(f"TSP: {out['C Fund'][0][0]} to {out['C Fund'][-1][0]}, {len(out['C Fund'])} days")
+    return out
+
+
+# ------------------------------------------------------------------ BLS
+def bls(series, first_year):
+    """BLS public API v1 (no key) returns at most 10 years per request."""
+    pts = {}
+    this_year = dt.date.today().year
+    for start in range(first_year, this_year + 1, 10):
+        end = min(start + 9, this_year)
+        url = f"https://api.bls.gov/publicAPI/v1/timeseries/data/{series}?startyear={start}&endyear={end}"
+        js = json.loads(get(url))
+        if js.get("status") != "REQUEST_SUCCEEDED":
+            raise ValueError(f"BLS {series}: {js.get('message')}")
+        for d in js["Results"]["series"][0]["data"]:
+            p = d["period"]
+            if p.startswith("M") and p != "M13":
+                key = f"{d['year']}-{p[1:]}"
+            elif p.startswith("Q"):
+                key = f"{d['year']}-Q{p[2]}"
+            else:
+                continue
+            if d["value"] not in ("-", ""):
+                pts[key] = float(d["value"])
+        time.sleep(1)
+    out = sorted(pts.items())
+    print(f"BLS {series}: {out[0][0]} to {out[-1][0]}, {len(out)} obs")
+    return [[k, v] for k, v in out]
+
+
+# ------------------------------------------------------------------ Treasury
+def treasury(kind, year):
+    url = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
+           f"{year}/all?type={kind}&field_tdr_date_value={year}&page&_format=csv")
+    rows = list(csv.DictReader(io.StringIO(get(url).decode("utf-8-sig"))))
+    out = {}
+    for r in rows:
+        m, d, y = r["Date"].split("/")
+        out[f"{y}-{m}-{d}"] = r
+    return out
+
+
+def cc(y_pct):
+    """Semiannual bond-equivalent yield (%) -> continuously compounded rate (%/yr)."""
+    return 100 * 2 * math.log(1 + y_pct / 200)
+
+
+def breakeven():
+    this_year = dt.date.today().year
+    pts = []
+    for year in (this_year - 1, this_year):
+        nom = treasury("daily_treasury_yield_curve", year)
+        real = treasury("daily_treasury_real_yield_curve", year)
+        for d in sorted(set(nom) & set(real)):
+            try:
+                n, r = float(nom[d]["5 Yr"]), float(real[d]["5 YR"])
+            except (KeyError, ValueError):
+                continue
+            pts.append([d, round(cc(n), 4), round(cc(r), 4), round(cc(n) - cc(r), 4)])
+    if not pts:
+        raise ValueError("no Treasury breakeven data")
+    print(f"Treasury 5y breakeven: {pts[-1]}")
+    return pts
+
+
+# ------------------------------------------------------------------ pay tables
+def pay_tables():
+    gs = {}
+    with open(os.path.join(ROOT, "data", "gs_base.csv")) as f:
+        for r in csv.DictReader(f):
+            gs.setdefault(f"GS-{r['grade']}", {}).setdefault(f"Step {r['step']}", []).append(
+                [f"{r['year']}-01-01", int(r["annual_usd"])])
+    mil = {}
+    path = os.path.join(ROOT, "data", "mil_base.csv")
+    if os.path.exists(path):
+        with open(path) as f:
+            for r in csv.DictReader(f):
+                mil.setdefault(r["grade"], {}).setdefault(r["yos"], []).append(
+                    [r["effective_date"], float(r["monthly_usd"])])
+    return gs, mil
+
+
+def main():
+    old = {}
+    path = os.path.join(ROOT, "data", "data.json")
+    if os.path.exists(path):
+        old = json.load(open(path))
+    out = {"updated_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "base_date": BASE_DATE}
+    for key, fn in [("tsp", tsp),
+                    ("cpi", lambda: bls("CUUR0000SA0", 2003)),
+                    ("eci", lambda: bls("CIU2020000000000I", 2003)),
+                    ("breakeven", breakeven)]:
+        try:
+            out[key] = fn()
+        except Exception as e:
+            WARN.append(f"{key}: {e}; kept previous data")
+            print("WARNING", WARN[-1])
+            if key in old:
+                out[key] = old[key]
+            else:
+                raise
+    out["gs"], out["mil"] = pay_tables()
+    out["warnings"] = WARN
+    with open(path, "w") as f:
+        json.dump(out, f, separators=(",", ":"))
+    print(f"wrote data.json ({os.path.getsize(path) // 1024} KB)")
+
+
+if __name__ == "__main__":
+    main()

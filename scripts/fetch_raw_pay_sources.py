@@ -20,7 +20,9 @@ UNT = "https://webarchive.library.unt.edu/web/20161018235339id_/http://www.dfas.
 WB = "https://web.archive.org/web/{ts}id_/{url}"
 DFAS_PT = "https://www.dfas.mil/Portals/98/Documents/militarymembers/militarymembers/pay-tables/"
 
+MPAY = "cdxprefix:militarypay.defense.gov/Portals/3/Documents/ActiveDutyTables/"
 MIL = {  # file name -> candidate URLs
+    "MIL_2003.pdf": [UNT + "jcr:a65c9407-25d4-4935-9248-00596e1feee9/MilPayTable2003.pdf"],
     "MIL_2004.pdf": [UNT + "jcr:8d4bf407-dd17-4492-b077-fe4885581529/MilPayTable2004.pdf"],
     "MIL_2005.pdf": [UNT + "jcr:1d854c8e-3a34-4e9f-94bf-13d52fa0c53a/MilPayTable2005.pdf"],
     "MIL_2006.pdf": [UNT + "jcr:9ef69d0a-2c1b-4f88-813e-c98e09b71fe5/MilPayTable2006.pdf"],
@@ -58,7 +60,9 @@ def gs_candidates(y):
     base = "https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/"
     return [base + f"pdf/{y}/GS.pdf", base + f"{yy}Tables/pdf/GS.pdf",
             f"cdx:www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/{y}/GS.pdf",
-            f"cdx:www.opm.gov/oca/{yy}tables/pdf/gs.pdf", f"cdx:www.opm.gov/oca/{yy}tables/pdf/GS.pdf"]
+            f"cdx:www.opm.gov/oca/{yy}tables/pdf/gs.pdf", f"cdx:www.opm.gov/oca/{yy}tables/pdf/GS.pdf",
+            f"cdxprefix:www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/{y}/GS",
+            f"cdxprefix:www.opm.gov/oca/{yy}tables/pdf/gs"]
 
 
 def http(url, timeout=120):
@@ -91,7 +95,8 @@ def resolve(candidate):
         rows = [r for r in rows if r[2].lower().endswith((".pdf", ".docx")) or ".pdf?" in r[2].lower()]
         if must:
             rows = [r for r in rows if must in r[2]]
-        rows = [r for r in rows if "drill" not in r[2].lower() and "rc" not in r[2].lower().rsplit("/", 1)[-1][:3]]
+        rows = [r for r in rows if "drill" not in r[2].lower() and "/rc" not in r[2].lower()
+                and "%20rc" not in r[2].lower() and "reserve" not in r[2].lower()]
         print("    archive has:", [r[2].rsplit("/", 1)[-1] for r in rows][:12])
         return [WB.format(ts=r[1], url=r[2]) for r in reversed(rows)]
     return [candidate]
@@ -126,9 +131,16 @@ def fetch(name, candidates, folder):
     print(f"MISSING {folder}/{name}")
 
 
+# second source for every year: OSD Military Compensation site (militarypay.defense.gov), archived
+for _name in list(MIL):
+    _y = _name[4:8]
+    if "-" not in _name:
+        MIL[_name].append(MPAY + _y)
+
+
 if __name__ == "__main__":
     for name, cands in MIL.items():
         fetch(name, cands, "military")
-    for y in range(2004, time.gmtime().tm_year + 1):
+    for y in range(2003, time.gmtime().tm_year + 1):
         fetch(f"GS_{y}.pdf", gs_candidates(y), "gs")
     sys.stdout.flush()
