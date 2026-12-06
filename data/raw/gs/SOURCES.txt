@@ -1,0 +1,13 @@
+GS_2014.pdf	https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/2014/GS.pdf
+GS_2015.pdf	https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/2015/GS.pdf
+GS_2016.pdf	https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/2016/GS.pdf
+GS_2017.pdf	https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/2017/GS.pdf
+GS_2018.pdf	https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/2018/GS.pdf
+GS_2019.pdf	https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/2019/GS.pdf
+GS_2020.pdf	https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/2020/GS.pdf
+GS_2021.pdf	https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/2021/GS.pdf
+GS_2022.pdf	https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/2022/GS.pdf
+GS_2023.pdf	https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/2023/GS.pdf
+GS_2024.pdf	https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/2024/GS.pdf
+GS_2025.pdf	https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/2025/GS.pdf
+GS_2026.pdf	https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/2026/GS.pdf

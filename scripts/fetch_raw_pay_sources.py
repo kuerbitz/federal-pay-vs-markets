@@ -1,98 +1,134 @@
 """Download the official source documents for the pay tables and save them unchanged
-in data/raw/, so every number on the site can be traced back to a saved original.
+in data/raw/, so every number on the site traces back to a saved original.
 
-  * Federal Register: each year's Executive Order "Adjustments of Certain Rates of Pay",
-    listed by the Federal Register API and downloaded from GovInfo (the Government
-    Publishing Office's official copy, HTML). Schedule 1 = General Schedule; the uniformed-services schedule =
-    military basic pay. One order per calendar year, 2004-present.
-  * OPM: General Schedule base table (PDF) for each year, used to cross-check Schedule 1.
-  * DFAS (archived copies): the two mid-year military tables not in any executive order,
-    effective April 1, 2007 and April 1, 2025.
+Military basic pay: DFAS pay-table PDFs/Word files (Defense Finance and Accounting
+Service). DFAS blocks automated requests, so older files come from public web
+archives of the dfas.mil originals (University of North Texas CyberCemetery for
+2004-2016, Internet Archive for later years). The April 2025 table comes from the
+U.S. Navy's copy (navy.com) of the DFAS table.
+
+GS base pay: OPM (Office of Personnel Management) salary-table PDFs, from opm.gov
+or archived copies of opm.gov.
+
+Each target lists candidate URLs; the first that returns a real file wins.
 """
-import json, os, sys, time, urllib.request
+import json, os, sys, time, urllib.parse, urllib.request
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 RAW = os.path.join(os.path.dirname(__file__), "..", "data", "raw")
-FIRST_YEAR = 2004
+UNT = "https://webarchive.library.unt.edu/web/20161018235339id_/http://www.dfas.mil/dam/"
+WB = "https://web.archive.org/web/{ts}id_/{url}"
+DFAS_PT = "https://www.dfas.mil/Portals/98/Documents/militarymembers/militarymembers/pay-tables/"
+
+MIL = {  # file name -> candidate URLs
+    "MIL_2004.pdf": [UNT + "jcr:8d4bf407-dd17-4492-b077-fe4885581529/MilPayTable2004.pdf"],
+    "MIL_2005.pdf": [UNT + "jcr:1d854c8e-3a34-4e9f-94bf-13d52fa0c53a/MilPayTable2005.pdf"],
+    "MIL_2006.pdf": [UNT + "jcr:9ef69d0a-2c1b-4f88-813e-c98e09b71fe5/MilPayTable2006.pdf"],
+    "MIL_2007.pdf": [UNT + "jcr:4d82158d-e7a6-4969-aa7f-0aea27177624/MilPayTable2007.pdf"],  # Jan + Apr 2007
+    "MIL_2008.pdf": ["cdx:www.dfas.mil/dms/dfas/militarymembers/pdf/MilPayTable2008.pdf",
+                     "cdx:www.dfas.mil/militarypay/2008MilitaryPayTables.pdf"],
+    "MIL_2009.pdf": [UNT + "jcr:5b0c431d-718c-4b27-b396-1ba198197c4d/MilPayTable2009.pdf"],
+    "MIL_2010.pdf": [UNT + "jcr:cade00d2-3305-4e96-8b1e-c91b30e5647b/MilPayTable2010.pdf"],
+    "MIL_2011.pdf": [UNT + "jcr:85e204fb-b643-4fa0-8592-8adbd8aea8c7/MilPayTable2011.pdf"],
+    "MIL_2012.pdf": [UNT + "jcr:db53ae5b-5afe-41aa-8ebb-6878e6cb4aab/MilPayTable2012.pdf"],
+    "MIL_2013.pdf": [UNT + "jcr:6bd80437-9b54-4909-8c89-e70cfd1deb44/MilPayTable2013_1.pdf"],
+    "MIL_2014.pdf": [UNT + "jcr:f7c23091-f6a9-40ca-aee7-be4d59114788/MilPayTable2014.pdf"],
+    "MIL_2015.pdf": [UNT + "jcr:b6ef41d4-f071-45f9-b863-70b202be05a6/2015MilitaryPayChart_2.pdf"],
+    "MIL_2016.pdf": [UNT + "jcr:81e6bd2c-a106-461b-851d-c77c7066baa5/2016MilitaryPayChart.pdf"],
+    "MIL_2017.pdf": ["cdxprefix:militarypay.defense.gov/Portals/3/Documents/ActiveDutyTables/2017",
+                     "cdxprefix:www.dfas.mil/dam/jcr:|2017"],
+    "MIL_2018.pdf": ["cdxprefix:militarypay.defense.gov/Portals/3/Documents/ActiveDutyTables/2018",
+                     "cdxprefix:www.dfas.mil/dam/jcr:|2018"],
+    "MIL_2019.pdf": ["cdxprefix:militarypay.defense.gov/Portals/3/Documents/ActiveDutyTables/2019",
+                     "cdxprefix:www.dfas.mil/Portals/98/Documents/militarymembers/militarymembers/pay-tables/2019"],
+    "MIL_2020.pdf": [WB.format(ts="20201204180055", url=DFAS_PT + "2020%20MilPay%20General.pdf")],
+    "MIL_2021.pdf": [WB.format(ts="20210117074125", url=DFAS_PT + "2021%20MilPay%20General.pdf")],
+    "MIL_2022.pdf": [WB.format(ts="20211230055359", url=DFAS_PT + "2022%20Military%20Pay%20Tables.pdf")],
+    "MIL_2023.pdf": [WB.format(ts="20230103143335", url=DFAS_PT + "2023%20AC_RC%20Pay%20Table1.pdf")],
+    "MIL_2024.docx": [WB.format(ts="20240619220849", url=DFAS_PT + "2024%20AC%20Pay%20Tables%20Final.docx")],
+    "MIL_2025.docx": [WB.format(ts="20250309050451", url=DFAS_PT + "2025%20AC%20BP.docx?ver=sCEBdPdn1ZCRBxYkShiOQA%3d%3d")],
+    "MIL_2025-04.pdf": ["https://navy.com/sites/default/files/2025-04/2025%20Active%20Duty%20Pay.pdf"],
+    "MIL_2026.pdf": ["cdxprefix:www.dfas.mil/Portals/98/Documents/militarymembers/militarymembers/pay-tables/2026",
+                     "cdxprefix:navy.com/sites/default/files/2026"],
+}
 
 
-def looks_blocked(body):
-    head = body[:3000].lower()
-    return b"request access" in head or b"captcha" in head
+def gs_candidates(y):
+    yy = f"{y % 100:02d}"
+    base = "https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/"
+    return [base + f"pdf/{y}/GS.pdf", base + f"{yy}Tables/pdf/GS.pdf",
+            f"cdx:www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/{y}/GS.pdf",
+            f"cdx:www.opm.gov/oca/{yy}tables/pdf/gs.pdf", f"cdx:www.opm.gov/oca/{yy}tables/pdf/GS.pdf"]
 
 
-def get(url, tries=3):
-    for i in range(tries):
+def http(url, timeout=120):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def real_file(body):
+    return body[:4] == b"%PDF" or body[:2] == b"PK"   # PDF or .docx (zip)
+
+
+def cdx_rows(url, prefix=False):
+    q = {"url": url, "output": "json", "filter": "statuscode:200", "limit": "200"}
+    if prefix:
+        q["matchType"] = "prefix"
+    rows = json.loads(http("https://web.archive.org/cdx/search/cdx?" + urllib.parse.urlencode(q), 180) or b"[]")
+    return rows[1:]
+
+
+def resolve(candidate):
+    """Turn a candidate into concrete download URLs (archive lookups for cdx: forms)."""
+    if candidate.startswith("cdx:"):
+        rows = cdx_rows(candidate[4:])
+        return [WB.format(ts=r[1], url=r[2]) for r in reversed(rows)]
+    if candidate.startswith("cdxprefix:"):
+        spec = candidate[len("cdxprefix:"):]
+        prefix, _, must = spec.partition("|")
+        rows = cdx_rows(prefix, prefix=True)
+        rows = [r for r in rows if r[2].lower().endswith((".pdf", ".docx")) or ".pdf?" in r[2].lower()]
+        if must:
+            rows = [r for r in rows if must in r[2]]
+        rows = [r for r in rows if "drill" not in r[2].lower() and "rc" not in r[2].lower().rsplit("/", 1)[-1][:3]]
+        print("    archive has:", [r[2].rsplit("/", 1)[-1] for r in rows][:12])
+        return [WB.format(ts=r[1], url=r[2]) for r in reversed(rows)]
+    return [candidate]
+
+
+def fetch(name, candidates, folder):
+    path = os.path.join(RAW, folder, name)
+    if os.path.exists(path):
+        print(f"have {folder}/{name}")
+        return
+    for cand in candidates:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
-            with urllib.request.urlopen(req, timeout=90) as r:
-                body = r.read()
-            if looks_blocked(body):
-                raise RuntimeError("block page returned")
-            return body
+            urls = resolve(cand)
         except Exception as e:
-            print(f"  retry {i + 1} {url}: {e}")
-            time.sleep(5 * (i + 1))
-    raise RuntimeError(f"failed: {url}")
-
-
-def save(path, body):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "wb") as f:
-        f.write(body)
-    print(f"saved {os.path.relpath(path, RAW)} ({len(body)} bytes)")
-
-
-def executive_orders():
-    url = ("https://www.federalregister.gov/api/v1/documents.json?conditions[term]=%22Adjustments+of+Certain+Rates+of+Pay%22"
-           "&conditions[type][]=PRESDOCU&conditions[presidential_document_type]=executive_order&per_page=100"
-           "&fields[]=title&fields[]=executive_order_number&fields[]=publication_date&fields[]=signing_date"
-           "&fields[]=full_text_xml_url&fields[]=html_url&order=oldest")
-    docs = json.loads(get(url))["results"]
-    index = []
-    for d in docs:
-        if not d.get("full_text_xml_url") or d["publication_date"] < f"{FIRST_YEAR - 1}-12-01":
+            print(f"    lookup failed {cand}: {e}")
             continue
-        # e.g. .../full_text/xml/2025/12/23/2025-23844.xml -> FR-2025-12-23 / 2025-23844
-        frdoc = d["full_text_xml_url"].rsplit("/", 1)[1][:-4]
-        pub = d["publication_date"]
-        name = f"EO{d['executive_order_number']}_{pub}.htm"
-        url = f"https://www.govinfo.gov/content/pkg/FR-{pub}/html/{frdoc}.htm"
-        try:
-            save(os.path.join(RAW, "eo", name), get(url))
-        except RuntimeError as e:
-            print(e)
-            continue
-        index.append({k: d.get(k) for k in ("executive_order_number", "signing_date", "publication_date", "title", "html_url")} | {"file": name})
-    save(os.path.join(RAW, "eo", "index.json"), json.dumps(index, indent=1).encode())
-
-
-def opm_gs():
-    for y in range(FIRST_YEAR, time.gmtime().tm_year + 1):
-        url = f"https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/{y}/GS.pdf"
-        try:
-            body = get(url)
-            if not body.startswith(b"%PDF"):
-                raise RuntimeError(f"not a PDF: {url}")
-            save(os.path.join(RAW, "opm", f"GS_{y}.pdf"), body)
-        except RuntimeError as e:
-            print(e)
-
-
-def dfas_midyear():
-    files = {
-        "MilPayTable2007.pdf": "https://webarchive.library.unt.edu/web/20161018235339id_/http://www.dfas.mil/dam/jcr:4d82158d-e7a6-4969-aa7f-0aea27177624/MilPayTable2007.pdf",
-        "DFAS_EM_April2025.html": "https://web.archive.org/web/20250801000000id_/https://www.dfas.mil/MilitaryMembers/payentitlements/Pay-Tables/Basic-Pay/EM/",
-        "Navy_2025_ActiveDutyPay_April2025.pdf": "https://navy.com/sites/default/files/2025-04/2025%20Active%20Duty%20Pay.pdf",
-    }
-    for name, url in files.items():
-        try:
-            save(os.path.join(RAW, "dfas", name), get(url))
-        except RuntimeError as e:
-            print(e)
+        for url in urls[:6]:
+            try:
+                body = http(url)
+            except Exception as e:
+                print(f"    {e} {url[:140]}")
+                time.sleep(2)
+                continue
+            if real_file(body):
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                open(path, "wb").write(body)
+                with open(os.path.join(RAW, folder, "SOURCES.txt"), "a") as f:
+                    f.write(f"{name}\t{url}\n")
+                print(f"saved {folder}/{name} ({len(body)} bytes) from {url[:160]}")
+                return
+            print(f"    not a file: {url[:140]}")
+    print(f"MISSING {folder}/{name}")
 
 
 if __name__ == "__main__":
-    executive_orders()
-    opm_gs()
-    dfas_midyear()
+    for name, cands in MIL.items():
+        fetch(name, cands, "military")
+    for y in range(2004, time.gmtime().tm_year + 1):
+        fetch(f"GS_{y}.pdf", gs_candidates(y), "gs")
+    sys.stdout.flush()
