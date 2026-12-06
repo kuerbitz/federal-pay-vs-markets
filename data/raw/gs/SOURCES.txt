@@ -19,3 +19,6 @@ GS_2010.pdf	https://web.archive.org/web/20121017101316id_/http://www.opm.gov/oca
 GS_2006.pdf	https://web.archive.org/web/20121224074239id_/http://www.opm.gov:80/oca/06tables/pdf/gs.pdf
 GS_2007.pdf	https://web.archive.org/web/20111029232930id_/http://www.opm.gov/oca/07tables/pdf/gs.pdf
 GS_2012.pdf	https://web.archive.org/web/20121010131225id_/http://www.opm.gov/oca/12tables/pdf/gs.pdf
+GS_2003.pdf	https://web.archive.org/web/20090513092119id_/https://www.opm.gov/oca/03tables/pdf/gs.pdf
+GS_2011.pdf	https://web.archive.org/web/20121017092027id_/http://www.opm.gov/oca/11tables/pdf/gs.pdf
+GS_2013.pdf	https://public-inspection.federalregister.gov/2013-08626.pdf

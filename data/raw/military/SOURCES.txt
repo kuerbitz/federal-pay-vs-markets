@@ -18,3 +18,7 @@ MIL_2015.pdf	https://webarchive.library.unt.edu/web/20161018235339id_/http://www
 MIL_2022.pdf	https://web.archive.org/web/20211230055359id_/https://www.dfas.mil/Portals/98/Documents/militarymembers/militarymembers/pay-tables/2022%20Military%20Pay%20Tables.pdf
 MIL_2024.docx	https://web.archive.org/web/20240619220849id_/https://www.dfas.mil/Portals/98/Documents/militarymembers/militarymembers/pay-tables/2024%20AC%20Pay%20Tables%20Final.docx
 MIL_2025.docx	https://web.archive.org/web/20250309050451id_/https://www.dfas.mil/Portals/98/Documents/militarymembers/militarymembers/pay-tables/2025%20AC%20BP.docx?ver=sCEBdPdn1ZCRBxYkShiOQA%3d%3d
+MIL_2020.pdf	https://public-inspection.federalregister.gov/2019-28286.pdf
+MIL_2021.pdf	https://public-inspection.federalregister.gov/2021-00040.pdf
+MIL_2023.pdf	https://public-inspection.federalregister.gov/2022-28474.pdf
+MIL_2026.pdf	https://www.whitehouse.gov/wp-content/uploads/2025/12/2025PayTables.eo_.TABLES.pdf
