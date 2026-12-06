@@ -1,0 +1,43 @@
+name: Update data and deploy site
+on:
+  schedule:
+    - cron: "23 22 * * 1-5"     # weekdays ~6:23 pm Eastern, after TSP posts the day's prices
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["index.html", "scripts/**", ".github/workflows/update-and-deploy.yml"]
+  workflow_run:
+    workflows: ["Fetch raw pay-table sources"]
+    types: [completed]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get install -y -qq poppler-utils >/dev/null && pip install -q python-docx
+      - name: Parse saved pay tables (OPM, DFAS)
+        run: python scripts/parse_pay_tables.py
+      - name: Download market data (TSP, BLS, Treasury)
+        run: python scripts/update_data.py
+      - name: Commit refreshed data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add data/*.csv data/data.json
+          git diff --cached --quiet || (git commit -m "Data refresh $(date -u +%F)" && git pull --rebase -q && git push)
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
