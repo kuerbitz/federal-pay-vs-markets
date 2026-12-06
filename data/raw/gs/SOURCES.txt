@@ -11,3 +11,8 @@ GS_2023.pdf	https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/s
 GS_2024.pdf	https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/2024/GS.pdf
 GS_2025.pdf	https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/2025/GS.pdf
 GS_2026.pdf	https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/pdf/2026/GS.pdf
+GS_2004.pdf	https://web.archive.org/web/20090513085953id_/https://www.opm.gov/oca/04tables/pdf/gs.pdf
+GS_2005.pdf	https://web.archive.org/web/20111230164318id_/http://www.opm.gov/oca/05tables/pdf/gs.pdf
+GS_2008.pdf	https://web.archive.org/web/20120914171141id_/http://www.opm.gov/oca/08tables/pdf/gs.pdf
+GS_2009.pdf	https://web.archive.org/web/20121224074245id_/http://www.opm.gov:80/oca/09tables/pdf/gs.pdf
+GS_2010.pdf	https://web.archive.org/web/20121017101316id_/http://www.opm.gov/oca/10tables/pdf/gs.pdf

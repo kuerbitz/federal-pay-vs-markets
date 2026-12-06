@@ -1,0 +1,11 @@
+MIL_2004.pdf	https://webarchive.library.unt.edu/web/20161018235339id_/http://www.dfas.mil/dam/jcr:8d4bf407-dd17-4492-b077-fe4885581529/MilPayTable2004.pdf
+MIL_2006.pdf	https://webarchive.library.unt.edu/web/20161018235339id_/http://www.dfas.mil/dam/jcr:9ef69d0a-2c1b-4f88-813e-c98e09b71fe5/MilPayTable2006.pdf
+MIL_2008.pdf	https://web.archive.org/web/20130711030858id_/http://www.dfas.mil:80/dms/dfas/militarymembers/pdf/MilPayTable2008.pdf
+MIL_2010.pdf	https://webarchive.library.unt.edu/web/20161018235339id_/http://www.dfas.mil/dam/jcr:cade00d2-3305-4e96-8b1e-c91b30e5647b/MilPayTable2010.pdf
+MIL_2011.pdf	https://webarchive.library.unt.edu/web/20161018235339id_/http://www.dfas.mil/dam/jcr:85e204fb-b643-4fa0-8592-8adbd8aea8c7/MilPayTable2011.pdf
+MIL_2013.pdf	https://webarchive.library.unt.edu/web/20161018235339id_/http://www.dfas.mil/dam/jcr:6bd80437-9b54-4909-8c89-e70cfd1deb44/MilPayTable2013_1.pdf
+MIL_2016.pdf	https://webarchive.library.unt.edu/web/20161018235339id_/http://www.dfas.mil/dam/jcr:81e6bd2c-a106-461b-851d-c77c7066baa5/2016MilitaryPayChart.pdf
+MIL_2017.pdf	https://web.archive.org/web/20170212042710id_/https://www.dfas.mil/dam/jcr:0066b0ac-2d02-47a6-8b78-1cdc91b56ef7/2017MilitaryPayChart.pdf
+MIL_2018.pdf	https://web.archive.org/web/20250306143553id_/https://militarypay.defense.gov/Portals/3/Documents/ActiveDutyTables/2018%20Pay%20Table.pdf?ver=2018-02-02-160202-810
+MIL_2019.pdf	https://web.archive.org/web/20250309101333id_/https://militarypay.defense.gov/Portals/3/Documents/ActiveDutyTables/2019%20Basic%20Pay%20Table.pdf
+MIL_2025-04.pdf	https://navy.com/sites/default/files/2025-04/2025%20Active%20Duty%20Pay.pdf
