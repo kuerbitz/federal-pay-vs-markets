@@ -48,7 +48,7 @@ select, .seg button { font: inherit; font-size: .92rem; padding: 5px 8px; border
 .tile .v { font-size: 1.6rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .tile .n { font-size: .78rem; color: var(--text-secondary); }
 .swatch { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
-#chart { height: 480px; }
+#chart, #chart2 { height: 440px; }
 table { border-collapse: collapse; width: 100%; font-size: .86rem; font-variant-numeric: tabular-nums; }
 th, td { padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
@@ -86,7 +86,10 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
 
   <h2>Cumulative growth since Dec 31, 2003</h2>
   <p class="note">Each line is <span class="formula">100 &times; ln(value<sub>t</sub> / value<sub>Dec 31, 2003</sub>)</span>: the cumulative continuously compounded (log) change, in percent. Log changes add, so in <b>Real</b> mode each line is simply its nominal line minus the CPI line. Dashed segments are 2027 projections. Click a legend entry to show or hide it.</p>
-  <div class="card"><div id="chart" role="img" aria-label="Line chart of cumulative log growth of military pay, GS pay, CPI, ECI and TSP funds since 2003"></div></div>
+  <h3>Pay vs. prices and private-sector wages</h3>
+  <div class="card"><div id="chart" role="img" aria-label="Line chart of cumulative log growth of the selected military and GS pay cells, CPI and ECI since 2003, with 2027 projections"></div></div>
+  <h3>Pay vs. the TSP funds both groups can invest in</h3>
+  <div class="card"><div id="chart2" role="img" aria-label="Line chart of cumulative log growth of the selected pay cells and the TSP G, F, C, S and I funds since 2003"></div></div>
 
   <h2>What the numbers say</h2>
   <div class="card" id="findings"></div>
@@ -257,12 +260,14 @@ function render() {
   add(gsName, lineFor(P.gs, gsBase), css("--series-2"), null, {shape: real ? "linear" : "hv"});
   if (!real) add("CPI-U (prices)", cum(CPI.filter(p => p[0] >= base), cpiAt(base), false), css("--ref"), "dot");
   add("ECI private wages", cum(ECI.filter(p => p[0] >= base), stepAt(ECI, base), real), css("--series-3"), "dash");
+  const payTraces = traces.length;
   const fundColors = {"C Fund": "--series-6", "S Fund": "--series-5", "I Fund": "--series-8", "F Fund": "--series-7", "G Fund": "--series-4"};
   for (const f of ["C Fund", "S Fund", "I Fund", "F Fund", "G Fund"]) {
     const s = D.tsp[f], b = lastOnOrBefore(s, base);
     const pts = s.filter((p, i) => p[0] >= base && (i % 3 === 0 || i === s.length - 1));   // every 3rd day keeps the page light
-    add(`TSP ${f}`, cum(pts, b, real), css(fundColors[f]), null, {visible: f === "C Fund" || f === "G Fund" ? true : "legendonly", line: {color: css(fundColors[f]), width: 1.5}});
+    add(`TSP ${f}`, cum(pts, b, real), css(fundColors[f]), null, {visible: f === "S Fund" || f === "I Fund" ? "legendonly" : true, line: {color: css(fundColors[f]), width: 1.5}});
   }
+  const fundTraces = traces.splice(payTraces);
   // 2027 projections (dashed)
   const pend = "2027-12-31";
   const c0 = cpiAt(base);
@@ -296,9 +301,12 @@ function render() {
             title: {text: real ? "Cumulative real log change since 2003 (%)" : "Cumulative log change since 2003 (%)", font: {size: 12, color: css("--text-secondary")}}},
     legend: {orientation: "h", y: -0.12, font: {size: 11}}, hovermode: "x unified",
     shapes: [{type: "rect", x0: "2027-01-01", x1: pend, y0: 0, y1: 1, yref: "paper", fillcolor: css("--grid"), opacity: .5, line: {width: 0}, layer: "below"}],
-    annotations: [{x: "2027-07-01", y: 1, yref: "paper", text: "2027 projected", showarrow: false, font: {size: 11, color: css("--text-secondary")}, yanchor: "top"}],
+    annotations: [{x: pend, xanchor: "right", y: 1, yref: "paper", text: "2027 projected", showarrow: false, font: {size: 11, color: css("--text-secondary")}, yanchor: "bottom"}],
   };
   Plotly.react("chart", traces, layout, {displayModeBar: false, responsive: true});
+  const pay2 = traces.slice(0, 2).map(t => ({...t, line: {...t.line, width: 2.5}}));
+  Plotly.react("chart2", [...pay2, ...fundTraces], {...layout, shapes: [], annotations: [],
+    xaxis: {...layout.xaxis, range: ["2003-12-01", D.tsp["C Fund"].at(-1)[0]]}}, {displayModeBar: false, responsive: true});
   const A = annual(P, proj);
   renderTiles(P, A, proj);
   renderAnnual(A);
@@ -383,7 +391,7 @@ function fundStats() {
   return {rows, gR, cpiR, years};
 }
 function renderFunds(S) {
-  let h = `<thead><tr><th>Fund (what it holds)</th><th>GMRR<br>(%/yr)</th><th>Real GMRR<br>(%/yr)</th><th>Volatility &sigma;<br>(%/yr)</th><th>Sharpe<br>(vs G Fund)</th><th>Worst drop<br>(log, %)</th></tr></thead><tbody>`;
+  let h = `<thead><tr><th>Fund (what it holds)</th><th>GMRR<br>(%/yr)</th><th>Real GMRR<br>(%/yr)</th><th>Volatility &sigma;<br>(%/yr)</th><th>Sharpe<br>(vs G Fund)</th><th>Worst drop, peak to trough<br>(log %)</th></tr></thead><tbody>`;
   const what = {"G Fund": "Short-term Treasury, cannot lose value", "F Fund": "U.S. investment-grade bonds", "C Fund": "S&amp;P 500 (large U.S. stocks)", "S Fund": "Smaller U.S. stocks", "I Fund": "International stocks"};
   for (const r of S.rows) h += `<tr><td><b>${r.f}</b> <span class="note">${what[r.f]}</span></td><td>${pct(r.R, 2)}</td><td class="${signCls(r.real)}">${pct(r.real, 2)}</td><td>${pct(r.vol, 1)}</td><td>${r.sharpe == null ? "r<sub>f</sub>" : fmt(r.sharpe, 2)}</td><td>${pct(r.mdd, 0)}</td></tr>`;
   h += `</tbody>`;
@@ -412,7 +420,7 @@ function renderFindings(P, A, proj) {
   const lostGs = A.yrs.filter(r => !r.partial && r.gsReal < 0).length, lostMil = A.yrs.filter(r => !r.partial && r.milReal < 0).length;
   const eciGap = A.g.eci - A.g.gs;
   $("findings").innerHTML = `
-  <p><b>1. The two pay tables have drifted apart.</b> Since the end of 2003, the ${P.g} (${P.y} yrs) cell grew at ${pct(A.g.mil, 2)}/yr and the ${P.gg} ${P.st} cell at ${pct(A.g.gs, 2)}/yr (continuously compounded). A gap of ${pct(gap, 2)}/yr compounds to ${pct(cumGap, 1)} in log terms over ${yrs.toFixed(1)} years: the same paycheck that was "worth the same" in 2003 is now about ${pct(100 * (Math.exp(cumGap / 100) - 1), 0)} larger on the military side.</p>
+  <p><b>1. The two pay tables have drifted apart.</b> Since the end of 2003, the ${P.g} (${P.y} yrs) cell grew at ${pct(A.g.mil, 2)}/yr and the ${P.gg} ${P.st} cell at ${pct(A.g.gs, 2)}/yr (continuously compounded). A gap of ${pct(gap, 2)}/yr, compounded over ${yrs.toFixed(1)} years, adds up to ${fmt(cumGap, 1)} log points: measured from where each stood in 2003, the military cell has grown about ${pct(100 * (Math.exp(cumGap / 100) - 1), 0)} more than the GS cell (<span class="formula">e<sup>${(cumGap / 100).toFixed(3)}</sup> &minus; 1</span>).</p>
   <p><b>2. After inflation, ${A.g.milReal >= 0 ? "military base pay gained" : "military base pay lost"} ground and ${A.g.gsReal >= 0 ? "GS base pay gained" : "GS base pay lost"} ground.</b> CPI rose ${pct(A.g.cpi, 2)}/yr. Real growth: military ${pct(A.g.milReal, 2)}/yr, GS ${pct(A.g.gsReal, 2)}/yr. GS base pay fell behind prices in ${lostGs} of ${A.nFull} full years (worst: ${worstGs.year}, ${pct(worstGs.gsReal, 1)}); military in ${lostMil} (worst: ${worstMil.year}, ${pct(worstMil.milReal, 1)}).</p>
   <p><b>3. Both tables are supposed to follow private wages.</b> By law the default raise for both is tied to the Employment Cost Index (private wages and salaries), which grew ${pct(A.g.eci, 2)}/yr. GS base pay trailed it by ${pct(eciGap, 2)}/yr: the freezes of 2011&ndash;13 and the small raises that followed were never made up. (GS locality pay, not shown, closed part of this gap.)</p>
   <p><b>4. A paycheck is a bond with no inflation protection; the TSP is the hedge.</b> A raise set once a year by Congress and the President behaves like a bond coupon reset by politics. Over the same period the G Fund earned ${pct(G.R, 2)}/yr (${pct(G.real, 2)} real) and the C Fund ${pct(C.R, 2)}/yr (${pct(C.real, 2)} real) with ${pct(C.vol, 0)} annual volatility and a worst drop of ${pct(C.mdd, 0)}. Its Sharpe ratio of ${fmt(C.sharpe, 2)} versus the G Fund shows how much extra return each unit of risk bought; ${F.sharpe != null ? `the F Fund's was ${fmt(F.sharpe, 2)}.` : ""} The G Fund ${G.real >= 0 ? "roughly kept pace with" : "fell short of"} inflation; only the stock funds outgrew it by a wide margin.</p>`;
