@@ -22,3 +22,4 @@ MIL_2020.pdf	https://public-inspection.federalregister.gov/2019-28286.pdf
 MIL_2021.pdf	https://public-inspection.federalregister.gov/2021-00040.pdf
 MIL_2023.pdf	https://public-inspection.federalregister.gov/2022-28474.pdf
 MIL_2026.pdf	https://www.whitehouse.gov/wp-content/uploads/2025/12/2025PayTables.eo_.TABLES.pdf
+MIL_2009.pdf	https://web.archive.org/web/20130711030902id_/http://www.dfas.mil:80/dms/dfas/militarymembers/pdf/MilPayTable2009.pdf
