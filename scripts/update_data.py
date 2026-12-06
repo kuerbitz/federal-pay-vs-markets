@@ -64,8 +64,20 @@ def bls(series, first_year):
     this_year = dt.date.today().year
     for start in range(first_year, this_year + 1, 10):
         end = min(start + 9, this_year)
-        url = f"https://api.bls.gov/publicAPI/v1/timeseries/data/{series}?startyear={start}&endyear={end}"
-        js = json.loads(get(url))
+        # the year range is honored only in a POST request (a plain GET returns the last 3 years)
+        body = json.dumps({"seriesid": [series], "startyear": str(start), "endyear": str(end)}).encode()
+        req = urllib.request.Request("https://api.bls.gov/publicAPI/v1/timeseries/data/", data=body,
+                                     headers={"Content-Type": "application/json", "User-Agent": UA})
+        for attempt in range(4):
+            try:
+                with urllib.request.urlopen(req, timeout=90) as r:
+                    js = json.loads(r.read())
+                break
+            except Exception as e:
+                print(f"  BLS retry {attempt + 1}: {e}")
+                time.sleep(5 * (attempt + 1))
+        else:
+            raise RuntimeError(f"BLS {series} {start}-{end} failed")
         if js.get("status") != "REQUEST_SUCCEEDED":
             raise ValueError(f"BLS {series}: {js.get('message')}")
         for d in js["Results"]["series"][0]["data"]:
@@ -81,6 +93,8 @@ def bls(series, first_year):
         time.sleep(1)
     out = sorted(pts.items())
     print(f"BLS {series}: {out[0][0]} to {out[-1][0]}, {len(out)} obs")
+    if out[0][0] > f"{first_year}-12":
+        raise ValueError(f"BLS {series}: history starts {out[0][0]}, need {first_year}")
     return [[k, v] for k, v in out]
 
 
