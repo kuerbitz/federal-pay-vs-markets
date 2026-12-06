@@ -93,7 +93,7 @@ def bls(series, first_year):
         time.sleep(1)
     out = sorted(pts.items())
     print(f"BLS {series}: {out[0][0]} to {out[-1][0]}, {len(out)} obs")
-    if out[0][0] > f"{first_year}-12":
+    if int(out[0][0][:4]) > first_year:
         raise ValueError(f"BLS {series}: history starts {out[0][0]}, need {first_year}")
     return [[k, v] for k, v in out]
 
