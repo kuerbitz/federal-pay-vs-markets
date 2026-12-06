@@ -16,3 +16,6 @@ GS_2005.pdf	https://web.archive.org/web/20111230164318id_/http://www.opm.gov/oca
 GS_2008.pdf	https://web.archive.org/web/20120914171141id_/http://www.opm.gov/oca/08tables/pdf/gs.pdf
 GS_2009.pdf	https://web.archive.org/web/20121224074245id_/http://www.opm.gov:80/oca/09tables/pdf/gs.pdf
 GS_2010.pdf	https://web.archive.org/web/20121017101316id_/http://www.opm.gov/oca/10tables/pdf/gs.pdf
+GS_2006.pdf	https://web.archive.org/web/20121224074239id_/http://www.opm.gov:80/oca/06tables/pdf/gs.pdf
+GS_2007.pdf	https://web.archive.org/web/20111029232930id_/http://www.opm.gov/oca/07tables/pdf/gs.pdf
+GS_2012.pdf	https://web.archive.org/web/20121010131225id_/http://www.opm.gov/oca/12tables/pdf/gs.pdf
