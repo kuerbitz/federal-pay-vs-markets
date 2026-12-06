@@ -29,7 +29,8 @@ MIL = {  # file name -> candidate URLs
     "MIL_2007.pdf": [UNT + "jcr:4d82158d-e7a6-4969-aa7f-0aea27177624/MilPayTable2007.pdf"],  # Jan + Apr 2007
     "MIL_2008.pdf": ["cdx:www.dfas.mil/dms/dfas/militarymembers/pdf/MilPayTable2008.pdf",
                      "cdx:www.dfas.mil/militarypay/2008MilitaryPayTables.pdf"],
-    "MIL_2009.pdf": [UNT + "jcr:5b0c431d-718c-4b27-b396-1ba198197c4d/MilPayTable2009.pdf"],
+    "MIL_2009.pdf": ["cdx:www.dfas.mil/dms/dfas/militarymembers/pdf/MilPayTable2009.pdf",
+                     UNT + "jcr:5b0c431d-718c-4b27-b396-1ba198197c4d/MilPayTable2009.pdf"],
     "MIL_2010.pdf": [UNT + "jcr:cade00d2-3305-4e96-8b1e-c91b30e5647b/MilPayTable2010.pdf"],
     "MIL_2011.pdf": [UNT + "jcr:85e204fb-b643-4fa0-8592-8adbd8aea8c7/MilPayTable2011.pdf"],
     "MIL_2012.pdf": [UNT + "jcr:db53ae5b-5afe-41aa-8ebb-6878e6cb4aab/MilPayTable2012.pdf"],
