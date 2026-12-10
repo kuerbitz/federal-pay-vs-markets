@@ -1,7 +1,7 @@
 name: Update data and deploy site
 on:
   schedule:
-    - cron: "23 22 * * 1-5"     # weekdays ~6:23 pm Eastern, after TSP posts the day's prices
+    - cron: "23 22 * * 1-5"     # weekdays ~5:23 pm Eastern (GitHub may start scheduled runs late)
   workflow_dispatch:
   push:
     branches: [main]
@@ -35,9 +35,28 @@ jobs:
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
           git add data/*.csv data/data.json
           git diff --cached --quiet || (git commit -m "Data refresh $(date -u +%F)" && git pull --rebase -q && git push)
-      - uses: actions/configure-pages@v5
+      - name: Collect only the files the website needs
+        run: |
+          mkdir -p _site/data
+          cp index.html _site/
+          cp data/data.json data/gs_base.csv data/mil_base.csv _site/data/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
-      - id: deployment
+          path: _site
+
+  deploy:
+    needs: update
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.second.outputs.page_url || steps.first.outputs.page_url }}
+    steps:
+      - id: first
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before retrying (GitHub sometimes cannot see a just-uploaded site bundle)
+        if: steps.first.outcome == 'failure'
+        run: sleep 90
+      - id: second
+        if: steps.first.outcome == 'failure'
         uses: actions/deploy-pages@v4
