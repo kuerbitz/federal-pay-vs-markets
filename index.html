@@ -89,9 +89,9 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
   <details class="guide">
     <summary>How to Read This Page</summary>
     <div class="body"><ol>
-      <li><b>Pick two jobs to compare.</b> Choose a military pay grade and years of service, and a GS grade and step. Every number, chart and table updates.</li>
+      <li><b>Pick two jobs to compare</b> and, if you like, a different start year. Choose a military pay grade and years of service, and a GS grade and step. Every number, chart and table updates.</li>
       <li><b>Real or Nominal.</b> <i>Real</i> (the default) subtracts inflation, so it shows buying power. <i>Nominal</i> shows the dollar figures before inflation.</li>
-      <li><b>Every rate is a yearly growth rate</b> (%/yr), measured from Dec 31, 2003, unless a label says otherwise. <span class="pos">Green</span> means it beat inflation; <span class="neg">red</span> means it fell behind.</li>
+      <li><b>Every rate is a yearly growth rate</b> (%/yr), measured from Dec 31 of the start year (<span class="sy">2003</span> unless you change it), unless a label says otherwise. <span class="pos">Green</span> means it beat inflation; <span class="neg">red</span> means it fell behind.</li>
       <li><b>Order of the page:</b> headline numbers &rarr; growth charts &rarr; key takeaways &rarr; year-by-year table &rarr; TSP funds &rarr; next year &rarr; method and sources.</li>
     </ol></div>
   </details>
@@ -122,20 +122,21 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
       <label>Military years of service <select id="milYos"></select></label>
       <label>GS grade <select id="gsGrade"></select></label>
       <label>GS step <select id="gsStep"></select></label>
+      <label>Start (end of year) <select id="startYear"></select></label>
       <label>Show <span class="seg" id="modeSeg"><button data-v="real" aria-pressed="true">Real</button><button data-v="nominal" aria-pressed="false">Nominal</button></span></label>
     </div>
   </div>
 
   <div class="tiles" id="tiles"></div>
 
-  <h2>How Much Has Pay Grown Since 2003?</h2>
-  <p class="note">Each line is <span class="formula">100 &times; ln(value<sub>t</sub> / value<sub>Dec 31, 2003</sub>)</span>: the cumulative continuously compounded (log) change, in percent. Log changes add, so in <b>Real</b> mode each line is simply its nominal line minus the CPI line, which puts prices (CPI) on the zero line: above zero means growth beat inflation since 2003, below zero means buying power was lost. Dashed segments are next year&rsquo;s projection (the grey band). Click a legend entry to show or hide it.</p>
+  <h2>How Much Has Pay Grown Since <span class="sy">2003</span>?</h2>
+  <p class="note">Each line is <span class="formula">100 &times; ln(value<sub>t</sub> / value<sub>Dec 31, <span class="sy">2003</span></sub>)</span>: the cumulative continuously compounded (log) change, in percent. Log changes add, so in <b>Real</b> mode each line is simply its nominal line minus the CPI line, which puts prices (CPI) on the zero line: above zero means growth beat inflation since <span class="sy">2003</span>, below zero means buying power was lost. Dashed segments are next year&rsquo;s projection (the grey band). Click a legend entry to show or hide it.</p>
   <h3>Selected Pay vs. Prices (CPI) and Private Sector Wages (ECI)</h3>
   <div class="card"><div id="chart" role="img" aria-label="Line chart of cumulative log growth of the selected military and GS pay cells, CPI and ECI since 2003, with next year's projection"></div></div>
-  <p class="howto"><b>How to read:</b> every line starts at 0 at the end of 2003. Above the dotted CPI line = grew faster than prices; below = lost buying power. Each step up is a raise.</p>
+  <p class="howto"><b>How to read:</b> every line starts at 0 at the end of <span class="sy">2003</span>. Above the dotted CPI line = grew faster than prices; below = lost buying power. Each step up is a raise.</p>
   <h3>Selected Pay vs. Selected TSP Funds</h3>
   <div class="card"><div id="chart2" role="img" aria-label="Line chart of cumulative log growth of the selected pay cells and the TSP G, F, C, S and I funds since 2003"></div></div>
-  <p class="howto"><b>How to read:</b> the higher a line ends, the more it grew since 2003. The gap between a fund and a pay line is how much faster the fund grew.</p>
+  <p class="howto"><b>How to read:</b> the higher a line ends, the more it grew since <span class="sy">2003</span>. The gap between a fund and a pay line is how much faster the fund grew.</p>
 
   <h2>Key Takeaways</h2>
   <div class="card" id="findings"></div>
@@ -146,7 +147,7 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
   <p class="howto"><b>How to read:</b> one row per calendar year. In the &ldquo;real&rdquo; columns, green means that year&rsquo;s raise beat inflation and red means it did not.</p>
 
   <h2>TSP Funds Risk and Return</h2>
-  <p class="note">From daily share prices (NAV) on tsp.gov, Dec 31, 2003 to the latest close. TSP prices already include reinvested income, so no dividend adjustment is needed. Daily log return <span class="formula">r = ln(P<sub>t</sub>/P<sub>t&minus;1</sub>)</span>; volatility <span class="formula">&sigma; = stdev(r) &times; &radic;252</span>; Sharpe <span class="formula">(R<sub>p</sub> &minus; r<sub>f</sub>) / &sigma;<sub>p</sub></span>, with the G Fund (the TSP's own risk-free Treasury fund) as r<sub>f</sub>.</p>
+  <p class="note">From daily share prices (NAV) on tsp.gov, Dec 31, <span class="sy">2003</span> to the latest close. TSP prices already include reinvested income, so no dividend adjustment is needed. Daily log return <span class="formula">r = ln(P<sub>t</sub>/P<sub>t&minus;1</sub>)</span>; volatility <span class="formula">&sigma; = stdev(r) &times; &radic;252</span>; Sharpe <span class="formula">(R<sub>p</sub> &minus; r<sub>f</sub>) / &sigma;<sub>p</sub></span>, with the G Fund (the TSP's own risk-free Treasury fund) as r<sub>f</sub>.</p>
   <div class="card scroll"><table id="funds"></table></div>
   <p class="howto"><b>How to read:</b> GMRR is the fund&rsquo;s yearly growth; volatility is how much it swings; a higher Sharpe ratio means more return for the risk taken.</p>
 
@@ -222,6 +223,8 @@ function assumptions() {
 
 let D, CPI, ECI;
 const state = {mode: "real"};
+let SY = 2003;                         // start year: every comparison is measured from Dec 31 of SY
+const BASE = () => `${SY}-12-31`;
 
 function stepAt(series, date) {           // series: [[iso date, value]] sorted; value in effect on `date`
   let v = null;
@@ -243,6 +246,10 @@ function load() {
     .map(g => `<option ${g === "GS-13" ? "selected" : ""}>${g}</option>`).join("");
   $("gsStep").innerHTML = [...Array(10)].map((_, i) => `<option ${i === 0 ? "selected" : ""}>Step ${i + 1}</option>`).join("");
   fillYos();
+  const lastFull = parseInt(D.tsp["C Fund"].at(-1)[0].slice(0, 4)) - 2;          // keep at least one full year
+  $("startYear").innerHTML = Array.from({length: lastFull - 2003 + 1}, (_, i) => 2003 + i)
+    .map(y => `<option ${y === SY ? "selected" : ""}>${y}</option>`).join("");
+  $("startYear").addEventListener("change", e => { SY = parseInt(e.target.value); render(); });
   $("assumptions").innerHTML = assumptions().map(a => `<li>${a}</li>`).join("");
   const m = D.next_raise.military, g = D.next_raise.gs;
   $("raiseSrc").innerHTML = `<b>Next year&rsquo;s raises (${m.year}):</b> military &mdash; ${m.source}; GS &mdash; ${g.source}.`;
@@ -286,7 +293,7 @@ function projections(P) {
 }
 
 function cum(series, base, real) {           // series of [date, value] -> [date, 100*ln(v/base) (- cpi part)]
-  const c0 = cpiAt(D.base_date);
+  const c0 = cpiAt(BASE());
   return series.map(([d, v]) => {
     let y = 100 * LN(v / base);
     if (real) { const c = cpiAt(d); if (c == null) return [d, null]; y -= 100 * LN(c / c0); }
@@ -311,7 +318,8 @@ function monthlyGrid(series, from, to) {       // value of a step series at each
 // ------------------------------------------------------------------ render
 function render() {
   const P = paySeries(), proj = projections(P), real = state.mode === "real";
-  const base = D.base_date, today = D.tsp["C Fund"].at(-1)[0];
+  const base = BASE(), today = D.tsp["C Fund"].at(-1)[0];
+  document.querySelectorAll(".sy").forEach(e => e.textContent = SY);
   const cpiLastDate = CPI.at(-1)[0];
   const milBase = stepAt(P.mil, base), gsBase = stepAt(P.gs, base);
   const end = real ? cpiLastDate : today;
@@ -364,9 +372,9 @@ function render() {
   const layout = {
     margin: {l: 56, r: 12, t: 26, b: 40}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
     font: {family: "system-ui, sans-serif", size: 12, color: css("--text-primary")},
-    xaxis: {gridcolor: css("--grid"), linecolor: css("--border"), range: ["2003-12-01", `${NY + 1}-01-31`]},
+    xaxis: {gridcolor: css("--grid"), linecolor: css("--border"), range: [`${SY}-12-01`, `${NY + 1}-01-31`]},
     yaxis: {gridcolor: css("--grid"), zerolinecolor: css("--text-secondary"), ticksuffix: "%",
-            title: {text: real ? "Growth since 2003, after inflation (cumulative log %)" : "Growth since 2003, before inflation (cumulative log %)", font: {size: 12, color: css("--text-secondary")}}},
+            title: {text: real ? `Growth since ${SY}, after inflation (cumulative log %)` : `Growth since ${SY}, before inflation (cumulative log %)`, font: {size: 12, color: css("--text-secondary")}}},
     legend: {orientation: "h", y: -0.12, font: {size: 11}}, hovermode: "x unified",
     shapes: [{type: "rect", x0: ny1, x1: pend, y0: 0, y1: 1, yref: "paper", fillcolor: css("--grid"), opacity: .5, line: {width: 0}, layer: "below"}],
     annotations: [{x: pend, xanchor: "right", y: 1, yref: "paper", text: `${NY} projected`, showarrow: false, font: {size: 11, color: css("--text-secondary")}, yanchor: "bottom"}],
@@ -374,7 +382,7 @@ function render() {
   Plotly.react("chart", traces, layout, {displayModeBar: false, responsive: true});
   const pay2 = traces.slice(0, 2).map(t => ({...t, line: {...t.line, width: 2.5}}));
   Plotly.react("chart2", [...pay2, ...fundTraces], {...layout, shapes: [], annotations: [],
-    xaxis: {...layout.xaxis, range: ["2003-12-01", D.tsp["C Fund"].at(-1)[0]]}}, {displayModeBar: false, responsive: true});
+    xaxis: {...layout.xaxis, range: [`${SY}-12-01`, D.tsp["C Fund"].at(-1)[0]]}}, {displayModeBar: false, responsive: true});
   const A = annual(P, proj);
   renderTiles(P, A, proj);
   renderAnnual(A);
@@ -386,7 +394,7 @@ function render() {
 function annual(P, proj) {
   const yrs = [];
   const today = D.tsp["C Fund"].at(-1)[0], cpiLast = CPI.at(-1)[0], eciLast = ECI.at(-1)[0];
-  const firstYear = 2004, lastYear = parseInt(today.slice(0, 4));
+  const firstYear = SY + 1, lastYear = parseInt(today.slice(0, 4));
   for (let y = firstYear; y <= lastYear; y++) {
     const e0 = `${y - 1}-12-31`, e1 = y === lastYear ? today : `${y}-12-31`;
     const c1d = y === lastYear ? cpiLast : `${y}-12-31`;
@@ -405,17 +413,17 @@ function annual(P, proj) {
   p.mil = 100 * LN((proj.mil.length ? proj.mil[0][1] : stepAt(P.mil, `${NY}-12-31`)) / stepAt(P.mil, `${NY - 1}-12-31`));
   p.gs = 100 * LN((proj.gs.length ? proj.gs[0][1] : stepAt(P.gs, `${NY}-12-31`)) / stepAt(P.gs, `${NY - 1}-12-31`));
   p.cpi = 100 * proj.be; p.milReal = p.mil - p.cpi; p.gsReal = p.gs - p.cpi;
-  // full-period GMRR (Dec 31 2003 -> latest) and AMRR over complete years
+  // full-period GMRR (Dec 31 of start year -> latest) and AMRR over complete years
   const full = yrs.filter(r => !r.partial);
-  const years = (Date.parse(cpiLast) - Date.parse(D.base_date)) / 864e5 / 365.25;
-  const yearsT = (Date.parse(today) - Date.parse(D.base_date)) / 864e5 / 365.25;
+  const years = (Date.parse(cpiLast) - Date.parse(BASE())) / 864e5 / 365.25;
+  const yearsT = (Date.parse(today) - Date.parse(BASE())) / 864e5 / 365.25;
   const g = {
-    mil: 100 * LN(stepAt(P.mil, cpiLast) / stepAt(P.mil, D.base_date)) / years,
-    gs: 100 * LN(stepAt(P.gs, cpiLast) / stepAt(P.gs, D.base_date)) / years,
-    cpi: 100 * LN(cpiAt(cpiLast) / cpiAt(D.base_date)) / years,
-    eci: 100 * LN(ECI.at(-1)[1] / stepAt(ECI, D.base_date)) / ((Date.parse(eciLast) - Date.parse(D.base_date)) / 864e5 / 365.25),
+    mil: 100 * LN(stepAt(P.mil, cpiLast) / stepAt(P.mil, BASE())) / years,
+    gs: 100 * LN(stepAt(P.gs, cpiLast) / stepAt(P.gs, BASE())) / years,
+    cpi: 100 * LN(cpiAt(cpiLast) / cpiAt(BASE())) / years,
+    eci: 100 * LN(ECI.at(-1)[1] / stepAt(ECI, BASE())) / ((Date.parse(eciLast) - Date.parse(BASE())) / 864e5 / 365.25),
   };
-  for (const f of ["C Fund", "F Fund", "G Fund"]) g[f] = 100 * LN(lastOnOrBefore(D.tsp[f], today) / lastOnOrBefore(D.tsp[f], D.base_date)) / yearsT;
+  for (const f of ["C Fund", "F Fund", "G Fund"]) g[f] = 100 * LN(lastOnOrBefore(D.tsp[f], today) / lastOnOrBefore(D.tsp[f], BASE())) / yearsT;
   g.milReal = g.mil - g.cpi; g.gsReal = g.gs - g.cpi;
   const am = {};
   for (const k of ["mil", "gs", "cpi", "eci", "C Fund", "F Fund", "G Fund", "milReal", "gsReal"]) am[k] = full.reduce((s, r) => s + r[k], 0) / full.length;
@@ -430,7 +438,7 @@ function renderAnnual(A) {
   for (const r of A.yrs) h += `<tr><td>${r.year}${r.partial ? " YTD" : ""}</td>${cols.map(c => cell(r[c[0]], c[0])).join("")}</tr>`;
   const p = A.p;
   h += `<tr class="proj"><td>${p.year} projected</td>${cols.map(c => ["mil", "gs", "cpi", "milReal", "gsReal"].includes(c[0]) ? cell(p[c[0]], c[0]) : "<td>&ndash;</td>").join("")}</tr>`;
-  h += `<tr class="sum"><td>GMRR, Dec 2003&ndash;latest</td>${cols.map(c => cell(A.g[c[0]], c[0])).join("")}</tr>`;
+  h += `<tr class="sum"><td>GMRR, Dec ${SY}&ndash;latest</td>${cols.map(c => cell(A.g[c[0]], c[0])).join("")}</tr>`;
   h += `<tr><td>AMRR, ${A.nFull} full years</td>${cols.map(c => cell(A.am[c[0]], c[0])).join("")}</tr></tbody>`;
   $("annual").innerHTML = h;
   const flag = cols.filter(c => Math.abs(A.am[c[0]] - A.g[c[0]]) > 0.5).map(c => c[1]);
@@ -442,12 +450,12 @@ function fundStats() {
   const today = D.tsp["C Fund"].at(-1)[0];
   const rows = [];
   const G = D.tsp["G Fund"];
-  const years = (Date.parse(today) - Date.parse(D.base_date)) / 864e5 / 365.25;
-  const gR = 100 * LN(lastOnOrBefore(G, today) / lastOnOrBefore(G, D.base_date)) / years;
-  const cpiR = 100 * LN(CPI.at(-1)[1] / cpiAt(D.base_date)) / ((Date.parse(CPI.at(-1)[0]) - Date.parse(D.base_date)) / 864e5 / 365.25);
+  const years = (Date.parse(today) - Date.parse(BASE())) / 864e5 / 365.25;
+  const gR = 100 * LN(lastOnOrBefore(G, today) / lastOnOrBefore(G, BASE())) / years;
+  const cpiR = 100 * LN(CPI.at(-1)[1] / cpiAt(BASE())) / ((Date.parse(CPI.at(-1)[0]) - Date.parse(BASE())) / 864e5 / 365.25);
   for (const f of ["G Fund", "F Fund", "C Fund", "S Fund", "I Fund"]) {
-    const s = D.tsp[f].filter(p => p[0] >= D.base_date || p === lastOnOrBefore);
-    const startIdx = D.tsp[f].findIndex(p => p[0] > D.base_date) - 1;
+    const s = D.tsp[f].filter(p => p[0] >= BASE() || p === lastOnOrBefore);
+    const startIdx = D.tsp[f].findIndex(p => p[0] > BASE()) - 1;
     const pts = D.tsp[f].slice(Math.max(startIdx, 0));
     const r = []; for (let i = 1; i < pts.length; i++) r.push(LN(pts[i][1] / pts[i - 1][1]));
     const mean = r.reduce((a, b) => a + b, 0) / r.length;
@@ -472,10 +480,10 @@ function renderTiles(P, A, proj) {
   const C = S.rows.find(r => r.f === "C Fund"), Gf = S.rows.find(r => r.f === "G Fund");
   const t = (k, v, n, cls = "") => `<div class="tile"><div class="k">${k}</div><div class="v ${cls}">${v}</div><div class="n">${n}</div></div>`;
   $("tiles").innerHTML =
-    t(`<span class="swatch" style="background:${css("--series-1")}"></span>Military ${P.g}, ${P.y} yrs: pay growth after inflation`, pct(A.g.milReal, 2), `per year since 2003 (GMRR). Before inflation: ${pct(A.g.mil, 2)}/yr`, signCls(A.g.milReal)) +
-    t(`<span class="swatch" style="background:${css("--series-2")}"></span>${P.gg} ${P.st}: pay growth after inflation`, pct(A.g.gsReal, 2), `per year since 2003 (GMRR). Before inflation: ${pct(A.g.gs, 2)}/yr`, signCls(A.g.gsReal)) +
-    t("Inflation (CPI-U)", pct(A.g.cpi, 2), "per year since 2003 (GMRR)") +
-    t(`<span class="swatch" style="background:${css("--series-6")}"></span>TSP C Fund (S&amp;P 500): growth after inflation`, pct(C.real, 2), `per year since 2003 (GMRR); Sharpe ratio ${fmt(C.sharpe, 2)}`, signCls(C.real));
+    t(`<span class="swatch" style="background:${css("--series-1")}"></span>Military ${P.g}, ${P.y} yrs: pay growth after inflation`, pct(A.g.milReal, 2), `per year since ${SY} (GMRR). Before inflation: ${pct(A.g.mil, 2)}/yr`, signCls(A.g.milReal)) +
+    t(`<span class="swatch" style="background:${css("--series-2")}"></span>${P.gg} ${P.st}: pay growth after inflation`, pct(A.g.gsReal, 2), `per year since ${SY} (GMRR). Before inflation: ${pct(A.g.gs, 2)}/yr`, signCls(A.g.gsReal)) +
+    t("Inflation (CPI-U)", pct(A.g.cpi, 2), `per year since ${SY} (GMRR)`) +
+    t(`<span class="swatch" style="background:${css("--series-6")}"></span>TSP C Fund (S&amp;P 500): growth after inflation`, pct(C.real, 2), `per year since ${SY} (GMRR); Sharpe ratio ${fmt(C.sharpe, 2)}`, signCls(C.real));
 }
 
 function renderFindings(P, A, proj) {
@@ -488,9 +496,9 @@ function renderFindings(P, A, proj) {
   const lostGs = A.yrs.filter(r => !r.partial && r.gsReal < 0).length, lostMil = A.yrs.filter(r => !r.partial && r.milReal < 0).length;
   const eciGap = A.g.eci - A.g.gs;
   $("findings").innerHTML = `
-  <p><b>1. The two pay tables have drifted apart.</b> Since the end of 2003, the ${P.g} (${P.y} yrs) cell grew at ${pct(A.g.mil, 2)}/yr and the ${P.gg} ${P.st} cell at ${pct(A.g.gs, 2)}/yr (continuously compounded). A gap of ${pct(gap, 2)}/yr, compounded over ${yrs.toFixed(1)} years, adds up to ${fmt(cumGap, 1)} log points: measured from where each stood in 2003, the military cell has grown about ${pct(100 * (Math.exp(cumGap / 100) - 1), 0)} more than the GS cell (<span class="formula">e<sup>${(cumGap / 100).toFixed(3)}</sup> &minus; 1</span>).</p>
-  <p><b>2. After inflation, ${A.g.milReal >= 0 ? "military base pay gained" : "military base pay lost"} ground and ${A.g.gsReal >= 0 ? "GS base pay gained" : "GS base pay lost"} ground.</b> CPI rose ${pct(A.g.cpi, 2)}/yr. Real growth: military ${pct(A.g.milReal, 2)}/yr, GS ${pct(A.g.gsReal, 2)}/yr. GS base pay fell behind prices in ${lostGs} of ${A.nFull} full years (worst: ${worstGs.year}, ${pct(worstGs.gsReal, 1)}); military in ${lostMil} (worst: ${worstMil.year}, ${pct(worstMil.milReal, 1)}).</p>
-  <p><b>3. Both tables are supposed to follow private wages.</b> By law the default raise for both is tied to the Employment Cost Index (private wages and salaries), which grew ${pct(A.g.eci, 2)}/yr. GS base pay trailed it by ${pct(eciGap, 2)}/yr: the freezes of 2011&ndash;13 and the small raises that followed were never made up. (GS locality pay, not shown, closed part of this gap.)</p>
+  <p><b>1. The two pay tables have drifted apart.</b> Since the end of ${SY}, the ${P.g} (${P.y} yrs) cell grew at ${pct(A.g.mil, 2)}/yr and the ${P.gg} ${P.st} cell at ${pct(A.g.gs, 2)}/yr (continuously compounded). A gap of ${pct(gap, 2)}/yr, compounded over ${yrs.toFixed(1)} years, adds up to ${fmt(cumGap, 1)} log points: measured from where each stood in ${SY}, the military cell has grown about ${pct(100 * (Math.exp(cumGap / 100) - 1), 0)} more than the GS cell (<span class="formula">e<sup>${(cumGap / 100).toFixed(3)}</sup> &minus; 1</span>).</p>
+  <p><b>2. After inflation, ${(A.g.milReal >= 0) === (A.g.gsReal >= 0) ? `both pay tables ${A.g.milReal >= 0 ? "gained" : "lost"} ground` : `military base pay ${A.g.milReal >= 0 ? "gained" : "lost"} ground and GS base pay ${A.g.gsReal >= 0 ? "gained" : "lost"} ground`}.</b> CPI rose ${pct(A.g.cpi, 2)}/yr. Real growth: military ${pct(A.g.milReal, 2)}/yr, GS ${pct(A.g.gsReal, 2)}/yr. GS base pay fell behind prices in ${lostGs} of ${A.nFull} full years (worst: ${worstGs.year}, ${pct(worstGs.gsReal, 1)}); military in ${lostMil} (worst: ${worstMil.year}, ${pct(worstMil.milReal, 1)}).</p>
+  <p><b>3. Both tables are supposed to follow private wages.</b> By law the default raise for both is tied to the Employment Cost Index (private wages and salaries), which grew ${pct(A.g.eci, 2)}/yr. GS base pay ${eciGap >= 0 ? "trailed" : "beat"} it by ${pct(Math.abs(eciGap), 2)}/yr${eciGap >= 0 ? (SY < 2013 ? ": the freezes of 2011&ndash;13 and the small raises that followed were never made up" : ": GS base raises have mostly been smaller than private-sector wage growth") : ""}. (GS locality pay, not shown, closed part of this gap.)</p>
   <p><b>4. A paycheck is a bond with no inflation protection; the TSP is the hedge.</b> A raise set once a year by Congress and the President behaves like a bond coupon reset by politics. Over the same period the G Fund earned ${pct(G.R, 2)}/yr (${pct(G.real, 2)} real) and the C Fund ${pct(C.R, 2)}/yr (${pct(C.real, 2)} real) with ${pct(C.vol, 0)} annual volatility and a worst drop of ${pct(C.mdd, 0)}. Its Sharpe ratio of ${fmt(C.sharpe, 2)} versus the G Fund shows how much extra return each unit of risk bought; ${F.sharpe != null ? `the F Fund's was ${fmt(F.sharpe, 2)}.` : ""} The G Fund ${G.real >= 0 ? "roughly kept pace with" : "fell short of"} inflation; only the stock funds outgrew it by a wide margin.</p>`;
 }
 
