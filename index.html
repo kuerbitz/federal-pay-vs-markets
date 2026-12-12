@@ -133,10 +133,10 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
   <p class="note">Each line is <span class="formula">100 &times; ln(value<sub>t</sub> / value<sub>Dec 31, <span class="sy">2003</span></sub>)</span>: the cumulative continuously compounded (log) change, in percent. Log changes add, so in <b>Real</b> mode each line is simply its nominal line minus the CPI line, which puts prices (CPI) on the zero line: above zero means growth beat inflation since <span class="sy">2003</span>, below zero means buying power was lost. Dashed segments are next year&rsquo;s projection (the grey band). Click a legend entry to show or hide it.</p>
   <h3>Selected Pay vs. Prices (CPI) and Private Sector Wages (ECI)</h3>
   <div class="card"><div id="chart" role="img" aria-label="Line chart of cumulative log growth of the selected military and GS pay cells, CPI and ECI since 2003, with next year's projection"></div></div>
-  <p class="howto"><b>How to read:</b> every line starts at 0 at the end of <span class="sy">2003</span>. Above the dotted CPI line = grew faster than prices; below = lost buying power. Each step up is a raise.</p>
+  <p class="howto"><b>How to read:</b> Every line starts at 0 at the end of <span class="sy">2003</span>. Above the dotted CPI line = grew faster than prices; below = lost buying power. Each step up is a raise.</p>
   <h3>Selected Pay vs. Selected TSP Funds</h3>
   <div class="card"><div id="chart2" role="img" aria-label="Line chart of cumulative log growth of the selected pay cells and the TSP G, F, C, S and I funds since 2003"></div></div>
-  <p class="howto"><b>How to read:</b> the higher a line ends, the more it grew since <span class="sy">2003</span>. The gap between a fund and a pay line is how much faster the fund grew.</p>
+  <p class="howto"><b>How to read:</b> The higher a line ends, the more it grew since <span class="sy">2003</span>. The gap between a fund and a pay line is how much faster the fund grew.</p>
 
   <h2>Key Takeaways</h2>
   <div class="card" id="findings"></div>
@@ -144,7 +144,7 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
   <h2>Raises, Inflation, and Fund Returns, Year to Year</h2>
   <p class="note">All figures are continuously compounded rates, %/yr: <span class="formula">ln(Dec 31 value / prior Dec 31 value)</span>. A raise effective Jan 1 (or a mid-year raise such as April 2025) is counted in the calendar year it took effect. Real = nominal &minus; CPI. <span id="ytdNote"></span></p>
   <div class="card scroll"><table id="annual"></table></div>
-  <p class="howto"><b>How to read:</b> one row per calendar year. In the &ldquo;real&rdquo; columns, green means that year&rsquo;s raise beat inflation and red means it did not.</p>
+  <p class="howto"><b>How to read:</b> One row per calendar year. In the &ldquo;real&rdquo; columns, green means that year&rsquo;s raise beat inflation and red means it did not.</p>
 
   <h2>TSP Funds Risk and Return</h2>
   <p class="note">From daily share prices (NAV) on tsp.gov, Dec 31, <span class="sy">2003</span> to the latest close. TSP prices already include reinvested income, so no dividend adjustment is needed. Daily log return <span class="formula">r = ln(P<sub>t</sub>/P<sub>t&minus;1</sub>)</span>; volatility <span class="formula">&sigma; = stdev(r) &times; &radic;252</span>; Sharpe <span class="formula">(R<sub>p</sub> &minus; r<sub>f</sub>) / &sigma;<sub>p</sub></span>, with the G Fund (the TSP's own risk-free Treasury fund) as r<sub>f</sub>.</p>
@@ -523,7 +523,7 @@ function renderOutlook(P, proj) {
   for (const rule of g.rules) h += `<tr><td>GS, ${rule.grades}</td><td>${rule.pct.toFixed(1)}%</td><td>${pct(100 * LN(1 + rule.pct / 100), 2)}</td><td class="${signCls(r(rule.pct))}">${pct(r(rule.pct), 2)}</td><td>${pct(prob(rule.pct), 0)}</td></tr>`;
   h += `</tbody></table></div>`;
   const hist = D.breakeven.filter((p, i) => i % 2 === 0 || i === D.breakeven.length - 1);
-  h += `<div id="beChart" style="height:220px;margin-top:16px" role="img" aria-label="5-year breakeven inflation over the past two years"></div><p class="howto"><b>How to read:</b> the market&rsquo;s expected yearly inflation over the next 5 years. A raise above this line is expected to gain buying power; below it, to lose it.</p>`;
+  h += `<div id="beChart" style="height:220px;margin-top:16px" role="img" aria-label="5-year breakeven inflation over the past two years"></div><p class="howto"><b>How to read:</b> The market&rsquo;s expected yearly inflation over the next 5 years. A raise above this line is expected to gain buying power; below it, to lose it.</p>`;
   $("outlook").innerHTML = h;
   Plotly.react("beChart", [{x: hist.map(p => p[0]), y: hist.map(p => p[3]), type: "scatter", mode: "lines", line: {color: css("--series-1"), width: 2}, name: "5-yr breakeven", hovertemplate: "%{x|%d %b %Y}: %{y:.2f}%<extra></extra>"}],
     {margin: {l: 50, r: 10, t: 24, b: 30}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", font: {size: 11, color: css("--text-primary")},
