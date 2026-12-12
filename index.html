@@ -88,7 +88,7 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
   <div class="tiles" id="tiles"></div>
 
   <h2>How much has pay grown since 2003?</h2>
-  <p class="note">Each line is <span class="formula">100 &times; ln(value<sub>t</sub> / value<sub>Dec 31, 2003</sub>)</span>: the cumulative continuously compounded (log) change, in percent. Log changes add, so in <b>Real</b> mode each line is simply its nominal line minus the CPI line. Dashed segments are next year&rsquo;s projection (the grey band). Click a legend entry to show or hide it.</p>
+  <p class="note">Each line is <span class="formula">100 &times; ln(value<sub>t</sub> / value<sub>Dec 31, 2003</sub>)</span>: the cumulative continuously compounded (log) change, in percent. Log changes add, so in <b>Real</b> mode each line is simply its nominal line minus the CPI line, which puts prices (CPI) on the zero line: above zero means growth beat inflation since 2003, below zero means buying power was lost. Dashed segments are next year&rsquo;s projection (the grey band). Click a legend entry to show or hide it.</p>
   <h3>Your selected pay vs. prices (CPI) and private-sector wages (ECI)</h3>
   <div class="card"><div id="chart" role="img" aria-label="Line chart of cumulative log growth of the selected military and GS pay cells, CPI and ECI since 2003, with next year's projection"></div></div>
   <h3>Your selected pay vs. the TSP funds both groups can invest in</h3>
@@ -267,6 +267,8 @@ function render() {
   add(milName, lineFor(P.mil, milBase), css("--series-1"), null, {shape: real ? "linear" : "hv"});
   add(gsName, lineFor(P.gs, gsBase), css("--series-2"), null, {shape: real ? "linear" : "hv"});
   if (!real) add("CPI-U (prices)", cum(CPI.filter(p => p[0] >= base), cpiAt(base), false), css("--ref"), "dot");
+  else add("CPI-U (prices): zero after inflation", [[base, 0], [`${proj.year}-12-31`, 0]], css("--ref"), "dot",
+           {hovertemplate: "Prices (CPI): 0 by definition in Real mode<extra></extra>", line: {color: css("--ref"), width: 2, dash: "dot"}});
   add("ECI private wages", cum(ECI.filter(p => p[0] >= base), stepAt(ECI, base), real), css("--series-3"), "dash");
   const payTraces = traces.length;
   const fundColors = {"C Fund": "--series-6", "S Fund": "--series-5", "I Fund": "--series-8", "F Fund": "--series-7", "G Fund": "--series-4"};
