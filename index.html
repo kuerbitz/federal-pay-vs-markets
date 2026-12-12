@@ -92,7 +92,6 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
       <li><b>Pick two jobs to compare.</b> Choose a military pay grade and years of service, and a GS grade and step. Every number, chart and table updates.</li>
       <li><b>Real or Nominal.</b> <i>Real</i> (the default) subtracts inflation, so it shows buying power. <i>Nominal</i> shows the dollar figures before inflation.</li>
       <li><b>Every rate is a yearly growth rate</b> (%/yr), measured from Dec 31, 2003, unless a label says otherwise. <span class="pos">Green</span> means it beat inflation; <span class="neg">red</span> means it fell behind.</li>
-      <li><b>The grey band and dashed lines are next year</b>, projected from the latest announced raise and the market&rsquo;s inflation forecast. They switch to official numbers once the new pay tables are published.</li>
       <li><b>Order of the page:</b> headline numbers &rarr; growth charts &rarr; key takeaways &rarr; year-by-year table &rarr; TSP funds &rarr; next year &rarr; method and sources.</li>
     </ol></div>
   </details>
@@ -123,7 +122,7 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
       <label>Military years of service <select id="milYos"></select></label>
       <label>GS grade <select id="gsGrade"></select></label>
       <label>GS step <select id="gsStep"></select></label>
-      <label>Show <span class="seg" id="modeSeg"><button data-v="real" aria-pressed="true">Real (after inflation)</button><button data-v="nominal" aria-pressed="false">Nominal</button></span></label>
+      <label>Show <span class="seg" id="modeSeg"><button data-v="real" aria-pressed="true">Real</button><button data-v="nominal" aria-pressed="false">Nominal</button></span></label>
     </div>
   </div>
 
