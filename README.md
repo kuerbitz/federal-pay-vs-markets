@@ -7,8 +7,8 @@ Live tracker comparing **military basic pay** and **GS base pay** since 2004 aga
 ## How it stays current
 | Workflow | When | What |
 |---|---|---|
-| `update-and-deploy.yml` | Weekdays ~6:23 pm ET | Re-parses the saved pay tables, downloads TSP prices, BLS CPI and ECI, and Treasury yields, commits `data/`, publishes the page |
-| `fetch-raw-pay-sources.yml` | On change of the fetch script | Downloads the official OPM and DFAS pay-table originals into `data/raw/` (skips files already saved) |
+| `update-and-deploy.yml` | Every business day (evening ET) | Re-parses the saved pay tables, downloads TSP prices, BLS CPI and ECI, and Treasury yields, works out next year's raise, commits `data/`, publishes the page |
+| `fetch-raw-pay-sources.yml` | Daily | Downloads the official OPM, DFAS and Executive Order pay-table originals into `data/raw/` (skips files already saved). New years are found automatically through the Federal Register API and OPM |
 
 ## Data sources (all official)
 | Data | Source |
@@ -23,6 +23,8 @@ Live tracker comparing **military basic pay** and **GS base pay** since 2004 aga
 - `scripts/fetch_raw_pay_sources.py` – downloads pay-table originals
 - `scripts/parse_pay_tables.py` – reads every pay table from the original PDFs into `data/gs_base.csv` and `data/mil_base.csv`, with built-in checks (complete grades, pay rising with service, no stray values)
 - `scripts/update_data.py` – downloads market data and writes `data/data.json`
+- `data/next_raise.json` – optional: the latest announced raise for next year, used only until the official table is published (otherwise the ECI formula in current law is used)
+- `verification/check_workbook.xlsx` – Excel workbook that recomputes the page's headline numbers from the same inputs
 - `index.html` – the page (Plotly charts; all calculations visible in the code)
 
 All rates are continuously compounded (log) rates, per FINTECH 534 course conventions.

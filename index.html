@@ -73,7 +73,7 @@ details.guide dd { margin: 0; }
 details.guide ol { margin: 6px 0; padding-left: 20px; }
 .howto { font-size: .86rem; color: var(--text-secondary); margin: -6px 2px 14px; }
 .howto b { color: var(--text-primary); font-weight: 600; }
-@media (max-width: 640px) { details.guide dl { grid-template-columns: 1fr; } details.guide dt { margin-top: 6px; } }
+@media (max-width: 640px) { details.guide dl { grid-template-columns: 1fr; } details.guide dt { margin-top: 6px; } .formula { white-space: normal; overflow-wrap: anywhere; } main { padding: 20px 14px 50px; } h1 { font-size: 1.6rem; } }
 footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
 </style>
 </head>
@@ -81,7 +81,7 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
 <div class="viz-root">
 <main>
   <h1>Federal Pay vs. Markets</h1>
-  <p class="sub">How military and federal civilian (GS) base pay have grown since 2003, compared with prices, private-sector wages, and the TSP funds both groups invest in. Daily automatic updates from official data.</p>
+  <p class="sub">How military and federal civilian (GS) base pay have grown since 2003, compared with prices, private-sector wages, and the TSP funds both groups invest in. Updated every business day from official data.</p>
   <div class="card intro">
     <p><b>Who this is for:</b> A service member thinking about transitioning to a GS job, who wants to know how each pay table has treated people over time, or a federal employee checking whether raises have kept up with prices.</p>
     <p><b>Note:</b> This only considers military basic pay and the GS base pay schedule. Military housing and food allowances (BAH, BAS), GS locality pay, special and incentive pays, bonuses, and retirement or health benefits are not included. Details in <a href="#methods">Method</a>.</p>
@@ -175,7 +175,7 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
     </ul>
     <p class="note">Code, data files and the saved original pay tables: <a href="https://github.com/kuerbitz/federal-pay-vs-markets">github.com/kuerbitz/federal-pay-vs-markets</a>. Not financial advice.</p>
   </div>
-  <footer>Built for Duke FINTECH 534 (Quantitative Finance), Fall 2026. Data refresh runs every weekday; pay tables are re-checked weekly for newly published years.</footer>
+  <footer>Built for Duke FINTECH 534 (Quantitative Finance), Fall 2026. Data refresh runs every business day; official sources are checked daily for newly published pay tables.</footer>
 </main>
 </div>
 
@@ -510,11 +510,10 @@ function renderOutlook(P, proj) {
   const prob = pctRaise => 100 * normCdf((LN(1 + pctRaise / 100) - proj.be) / IS.sigma);
   let h = `<p>The Treasury market's 5-year breakeven inflation rate on ${bl[0]} was <b>${pct(bl[3], 2)}/yr</b> (continuously compounded: nominal 5-yr yield ${pct(bl[1], 2)} &minus; real TIPS yield ${pct(bl[2], 2)}). Using that as the market's inflation forecast, the expected real raise is <span class="formula">ln(1 + raise) &minus; breakeven</span>.</p>
   <p>The last column treats &ldquo;the raise beats inflation&rdquo; like a binary option and prices its chance with the N(d<sub>2</sub>) term of Black-Scholes: <span class="formula">P = N( (ln(1 + raise) &minus; breakeven) / &sigma; )</span>, where &sigma; = ${pct(100 * IS.sigma, 2)}/yr is how much yearly inflation has varied (standard deviation of Dec-to-Dec CPI log changes, 2004&ndash;${IS.last}).</p>
-  <table><thead><tr><th>Who</th><th>${NY} raise<br>(as printed)</th><th>Raise<br>(log, %/yr)</th><th>Expected real raise<br>(%/yr)</th><th>Chance it beats<br>inflation</th></tr></thead><tbody>`;
+  <div class="scroll"><table><thead><tr><th>Who</th><th>${NY} raise<br>(as printed)</th><th>Raise<br>(log, %/yr)</th><th>Expected real raise<br>(%/yr)</th><th>Chance it beats<br>inflation</th></tr></thead><tbody>`;
   for (const rule of m.rules) h += `<tr><td>Military, ${rule.grades}</td><td>${rule.pct.toFixed(1)}%</td><td>${pct(100 * LN(1 + rule.pct / 100), 2)}</td><td class="${signCls(r(rule.pct))}">${pct(r(rule.pct), 2)}</td><td>${pct(prob(rule.pct), 0)}</td></tr>`;
   for (const rule of g.rules) h += `<tr><td>GS, ${rule.grades}</td><td>${rule.pct.toFixed(1)}%</td><td>${pct(100 * LN(1 + rule.pct / 100), 2)}</td><td class="${signCls(r(rule.pct))}">${pct(r(rule.pct), 2)}</td><td>${pct(prob(rule.pct), 0)}</td></tr>`;
-  h += `</tbody></table>
-`;
+  h += `</tbody></table></div>`;
   const hist = D.breakeven.filter((p, i) => i % 2 === 0 || i === D.breakeven.length - 1);
   h += `<div id="beChart" style="height:220px;margin-top:16px" role="img" aria-label="5-year breakeven inflation over the past two years"></div><p class="howto"><b>How to read:</b> the market&rsquo;s expected yearly inflation over the next 5 years. A raise above this line is expected to gain buying power; below it, to lose it.</p>`;
   $("outlook").innerHTML = h;
