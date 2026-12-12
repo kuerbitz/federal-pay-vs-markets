@@ -490,9 +490,9 @@ function renderOutlook(P, proj) {
   for (const rule of m.rules) h += `<tr><td>Military, ${rule.grades}</td><td>${rule.pct.toFixed(1)}%</td><td>${pct(100 * LN(1 + rule.pct / 100), 2)}</td><td class="${signCls(r(rule.pct))}">${pct(r(rule.pct), 2)}</td></tr>`;
   for (const rule of g.rules) h += `<tr><td>GS, ${rule.grades}</td><td>${rule.pct.toFixed(1)}%</td><td>${pct(100 * LN(1 + rule.pct / 100), 2)}</td><td class="${signCls(r(rule.pct))}">${pct(r(rule.pct), 2)}</td></tr>`;
   h += `</tbody></table>
-  <p class="note"><b>Status of these rates.</b> Military: ${m.status}. GS: ${g.status}. Once the official ${NY} tables are published, the projection is replaced by the real tables and this section moves on to ${NY + 1}. A 0% raise is the purest case of the bond analogy: the expected real return on next year's paycheck is simply minus expected inflation.</p>`;
+`;
   const hist = D.breakeven.filter((p, i) => i % 2 === 0 || i === D.breakeven.length - 1);
-  h += `<div id="beChart" style="height:220px" role="img" aria-label="5-year breakeven inflation over the past two years"></div><p class="howto"><b>How to read:</b> the market&rsquo;s expected yearly inflation over the next 5 years. A raise above this line is expected to gain buying power; below it, to lose it.</p>`;
+  h += `<div id="beChart" style="height:220px;margin-top:16px" role="img" aria-label="5-year breakeven inflation over the past two years"></div><p class="howto"><b>How to read:</b> the market&rsquo;s expected yearly inflation over the next 5 years. A raise above this line is expected to gain buying power; below it, to lose it.</p>`;
   $("outlook").innerHTML = h;
   Plotly.react("beChart", [{x: hist.map(p => p[0]), y: hist.map(p => p[3]), type: "scatter", mode: "lines", line: {color: css("--series-1"), width: 2}, name: "5-yr breakeven", hovertemplate: "%{x|%d %b %Y}: %{y:.2f}%<extra></extra>"}],
     {margin: {l: 50, r: 10, t: 24, b: 30}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", font: {size: 11, color: css("--text-primary")},
