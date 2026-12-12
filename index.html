@@ -157,7 +157,7 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
   <h2 id="methods">Method, Assumptions, and Sources</h2>
   <div class="card" id="method">
     <h3>What Is Compared</h3>
-    <p><b>Base pay only.</b> Military basic pay (monthly, DFAS tables) and the GS base schedule (annual, OPM tables), following one table cell (e.g. E-6 with over 10 years, or GS-11 step 5) through time. This measures what policy did to the pay table, not an individual's career (promotions and step increases are excluded). It also excludes military housing and food allowances (BAH, BAS) and GS locality pay. Locality pay rose in most years, so GS base pay understates total civilian pay growth in those years; in years locality was frozen (2014&ndash;15, 2021, 2026) the two grow at the same rate. General and flag officers (O-7 to O-10) are omitted because their pay is capped by the Executive Schedule.</p>
+    <p><b>Base pay only.</b> Military basic pay (monthly, DFAS tables) and the GS base schedule (annual, OPM tables), following one table cell (e.g. O-3 with over 6 years, or GS-13 step 1) through time. This measures what policy did to the pay table, not an individual's career (promotions and step increases are excluded). It also excludes military housing and food allowances (BAH, BAS) and GS locality pay. Locality pay rose in most years, so GS base pay understates total civilian pay growth in those years; in years locality was frozen (2014&ndash;15, 2021, 2026) the two grow at the same rate. General and flag officers (O-7 to O-10) are omitted because their pay is capped by the Executive Schedule.</p>
     <h3>Course Conventions</h3>
     <p>Every return and rate is continuously compounded (log) and effective. Annual averages are geometric (GMRR), computed as <span class="formula">ln(end/start) / years</span>; the arithmetic mean (AMRR) is shown beside it so any gap is visible. Treasury yields are semiannual bond-equivalent and are converted with <span class="formula">r<sub>cc</sub> = 2 &middot; ln(1 + y/2)</span>.</p>
     <h3>Assumptions (Also Shown Where They Are Used)</h3>
@@ -239,10 +239,10 @@ function load() {
   const grades = Object.keys(D.mil).filter(g => !/^O-(7|8|9|10)$/.test(g));
   const order = g => ({E: 0, W: 1, O: 2})[g[0]] * 100 + parseInt(g.slice(2));
   grades.sort((a, b) => order(a) - order(b));
-  $("milGrade").innerHTML = grades.map(g => `<option ${g === "E-6" ? "selected" : ""}>${g}</option>`).join("");
+  $("milGrade").innerHTML = grades.map(g => `<option ${g === "O-3" ? "selected" : ""}>${g}</option>`).join("");
   $("gsGrade").innerHTML = Object.keys(D.gs).sort((a, b) => parseInt(a.slice(3)) - parseInt(b.slice(3)))
-    .map(g => `<option ${g === "GS-11" ? "selected" : ""}>${g}</option>`).join("");
-  $("gsStep").innerHTML = [...Array(10)].map((_, i) => `<option ${i === 4 ? "selected" : ""}>Step ${i + 1}</option>`).join("");
+    .map(g => `<option ${g === "GS-13" ? "selected" : ""}>${g}</option>`).join("");
+  $("gsStep").innerHTML = [...Array(10)].map((_, i) => `<option ${i === 0 ? "selected" : ""}>Step ${i + 1}</option>`).join("");
   fillYos();
   $("assumptions").innerHTML = assumptions().map(a => `<li>${a}</li>`).join("");
   const m = D.next_raise.military, g = D.next_raise.gs;
@@ -264,7 +264,7 @@ function fillYos() {
   const yos = Object.keys(D.mil[g]);
   const key = y => y === "2 or less" ? 0 : parseInt(y.replace("Over ", ""));
   yos.sort((a, b) => key(a) - key(b));
-  const want = yos.includes(prev) ? prev : (yos.includes("Over 10") ? "Over 10" : yos[0]);
+  const want = yos.includes(prev) ? prev : (yos.includes("Over 6") ? "Over 6" : yos[0]);
   $("milYos").innerHTML = yos.map(y => `<option ${y === want ? "selected" : ""}>${y}</option>`).join("");
 }
 
