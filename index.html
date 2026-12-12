@@ -61,6 +61,19 @@ tr.proj td { color: var(--text-secondary); font-style: italic; }
 .formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86rem; background: var(--surface-0); padding: 2px 5px; border-radius: 4px; }
 .warn { border-left: 3px solid var(--series-4); padding-left: 10px; }
 a { color: var(--series-1); }
+details.guide { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; margin: 10px 0; }
+details.guide summary { cursor: pointer; padding: 11px 16px; font-weight: 600; list-style: none; }
+details.guide summary::-webkit-details-marker { display: none; }
+details.guide summary::before { content: "\25B8"; display: inline-block; width: 1.1em; color: var(--text-secondary); transition: transform .15s; }
+details.guide[open] summary::before { transform: rotate(90deg); }
+details.guide .body { padding: 0 18px 12px; font-size: .93rem; }
+details.guide dl { margin: 0; display: grid; grid-template-columns: minmax(150px, 210px) 1fr; gap: 8px 16px; }
+details.guide dt { font-weight: 600; }
+details.guide dd { margin: 0; }
+details.guide ol { margin: 6px 0; padding-left: 20px; }
+.howto { font-size: .86rem; color: var(--text-secondary); margin: 4px 0 0; }
+.howto b { color: var(--text-primary); font-weight: 600; }
+@media (max-width: 640px) { details.guide dl { grid-template-columns: 1fr; } details.guide dt { margin-top: 6px; } }
 footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
 </style>
 </head>
@@ -73,6 +86,34 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
     <p><b>Who this is for:</b> A service member thinking about transitioning to a GS job, who wants to know how each pay table has treated people over time, or a federal employee checking whether raises have kept up with prices.</p>
     <p><b>Note:</b> This only considers military basic pay and the GS base pay schedule. Military housing and food allowances (BAH, BAS), GS locality pay, special and incentive pays, bonuses, and retirement or health benefits are not included. Details in <a href="#methods">Method</a>.</p>
   </div>
+  <details class="guide">
+    <summary>How to read this page</summary>
+    <div class="body"><ol>
+      <li><b>Pick two jobs to compare.</b> Choose a military pay grade and years of service, and a GS grade and step. Every number, chart and table updates.</li>
+      <li><b>Real or Nominal.</b> <i>Real</i> (the default) subtracts inflation, so it shows buying power. <i>Nominal</i> shows the dollar figures before inflation.</li>
+      <li><b>Every rate is a yearly growth rate</b> (%/yr), measured from Dec 31, 2003, unless a label says otherwise. <span class="pos">Green</span> means it beat inflation; <span class="neg">red</span> means it fell behind.</li>
+      <li><b>The grey band and dashed lines are next year</b>, projected from the latest announced raise and the market&rsquo;s inflation forecast. They switch to official numbers once the new pay tables are published.</li>
+      <li><b>Order of the page:</b> headline numbers &rarr; growth charts &rarr; key takeaways &rarr; year-by-year table &rarr; TSP funds &rarr; next year &rarr; method and sources.</li>
+    </ol></div>
+  </details>
+  <details class="guide">
+    <summary>Key terms</summary>
+    <div class="body"><dl>
+      <dt>Base pay</dt><dd>The pay-table amount only: military <i>basic pay</i> (by pay grade and years of service) or the GS <i>base</i> salary (by grade and step). Allowances, locality pay and bonuses are excluded.</dd>
+      <dt>GS grade and step</dt><dd>The General Schedule has 15 grades (job level) with 10 steps each (seniority within the grade).</dd>
+      <dt>Nominal vs. real</dt><dd><i>Nominal</i> is in plain dollars. <i>Real</i> is after inflation: how much the money can actually buy. Real growth = nominal growth &minus; inflation.</dd>
+      <dt>CPI-U (inflation)</dt><dd>The Consumer Price Index for all urban consumers, from the Bureau of Labor Statistics: the standard measure of how much prices have risen.</dd>
+      <dt>ECI (private wages)</dt><dd>The Employment Cost Index for private-industry wages and salaries. By law it sets the default size of both the military and the GS raise.</dd>
+      <dt>Log return</dt><dd>The continuously compounded change between two values: <span class="formula">ln(end / start)</span>. Log changes add up across years, which is why real growth is simply nominal minus inflation.</dd>
+      <dt>GMRR</dt><dd>Geometric mean rate of return: the steady yearly rate that turns the starting value into the ending value, <span class="formula">ln(end / start) / years</span>. This is the page&rsquo;s headline average.</dd>
+      <dt>AMRR</dt><dd>Arithmetic mean rate of return: the simple average of the yearly rates. It runs higher than GMRR when values swing a lot, which is why the page leads with GMRR.</dd>
+      <dt>Volatility (&sigma;)</dt><dd>How much a fund&rsquo;s value swings: the standard deviation of daily returns, scaled to a year (&times; &radic;252 trading days).</dd>
+      <dt>Sharpe ratio</dt><dd>Extra return per unit of risk: <span class="formula">(fund return &minus; risk-free return) / volatility</span>. Higher is better. The G Fund is used as the risk-free return.</dd>
+      <dt>TSP funds</dt><dd>The Thrift Savings Plan, the retirement plan for both service members and federal civilians. <b>G</b>: Treasury securities that cannot lose value. <b>F</b>: U.S. bonds. <b>C</b>: the S&amp;P 500 (large U.S. companies). <b>S</b>: smaller U.S. companies. <b>I</b>: international stocks.</dd>
+      <dt>Breakeven inflation</dt><dd>The market&rsquo;s inflation forecast: the yield on a regular 5-year Treasury minus the yield on an inflation-protected one (TIPS). A raise above it is expected to gain buying power.</dd>
+      <dt>TIPS</dt><dd>Treasury Inflation-Protected Securities: Treasury bonds whose value rises with the CPI, so their yield is a &ldquo;real&rdquo; (after-inflation) yield.</dd>
+    </dl></div>
+  </details>
   <p class="status" id="status">Loading data&hellip;</p>
 
   <div class="card">
@@ -90,8 +131,10 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
   <h2>How much has pay grown since 2003?</h2>
   <p class="note">Each line is <span class="formula">100 &times; ln(value<sub>t</sub> / value<sub>Dec 31, 2003</sub>)</span>: the cumulative continuously compounded (log) change, in percent. Log changes add, so in <b>Real</b> mode each line is simply its nominal line minus the CPI line, which puts prices (CPI) on the zero line: above zero means growth beat inflation since 2003, below zero means buying power was lost. Dashed segments are next year&rsquo;s projection (the grey band). Click a legend entry to show or hide it.</p>
   <h3>Your selected pay vs. prices (CPI) and private-sector wages (ECI)</h3>
+  <p class="howto"><b>How to read:</b> every line starts at 0 at the end of 2003. Above the dotted CPI line = grew faster than prices; below = lost buying power. Each step up is a raise.</p>
   <div class="card"><div id="chart" role="img" aria-label="Line chart of cumulative log growth of the selected military and GS pay cells, CPI and ECI since 2003, with next year's projection"></div></div>
   <h3>Your selected pay vs. the TSP funds both groups can invest in</h3>
+  <p class="howto"><b>How to read:</b> the higher a line ends, the more it grew since 2003. The gap between a fund and a pay line is how much faster the fund grew. Sharp drops are market crashes (2008, 2020, 2022).</p>
   <div class="card"><div id="chart2" role="img" aria-label="Line chart of cumulative log growth of the selected pay cells and the TSP G, F, C, S and I funds since 2003"></div></div>
 
   <h2>Key takeaways</h2>
@@ -99,10 +142,12 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
 
   <h2>Raises, inflation and fund returns, year by year</h2>
   <p class="note">All figures are continuously compounded rates, %/yr: <span class="formula">ln(Dec 31 value / prior Dec 31 value)</span>. A raise effective Jan 1 (or a mid-year raise such as April 2025) is counted in the calendar year it took effect. Real = nominal &minus; CPI. <span id="ytdNote"></span></p>
+  <p class="howto"><b>How to read:</b> one row per calendar year. In the &ldquo;real&rdquo; columns, green means that year&rsquo;s raise beat inflation and red means it did not.</p>
   <div class="card scroll"><table id="annual"></table></div>
 
   <h2>TSP funds: how much return for how much risk?</h2>
   <p class="note">From daily share prices (NAV) on tsp.gov, Dec 31, 2003 to the latest close. TSP prices already include reinvested income, so no dividend adjustment is needed. Daily log return <span class="formula">r = ln(P<sub>t</sub>/P<sub>t&minus;1</sub>)</span>; volatility <span class="formula">&sigma; = stdev(r) &times; &radic;252</span>; Sharpe <span class="formula">(R<sub>p</sub> &minus; r<sub>f</sub>) / &sigma;<sub>p</sub></span>, with the G Fund (the TSP's own risk-free Treasury fund) as r<sub>f</sub>.</p>
+  <p class="howto"><b>How to read:</b> GMRR is the fund&rsquo;s yearly growth; volatility is how much it swings; a higher Sharpe ratio means more return for the risk taken.</p>
   <div class="card scroll"><table id="funds"></table></div>
 
   <h2 id="nextTitle">Next year: will the raise beat expected inflation?</h2>
@@ -448,7 +493,7 @@ function renderOutlook(P, proj) {
   h += `</tbody></table>
   <p class="note"><b>Status of these rates.</b> Military: ${m.status}. GS: ${g.status}. Once the official ${NY} tables are published, the projection is replaced by the real tables and this section moves on to ${NY + 1}. A 0% raise is the purest case of the bond analogy: the expected real return on next year's paycheck is simply minus expected inflation.</p>`;
   const hist = D.breakeven.filter((p, i) => i % 2 === 0 || i === D.breakeven.length - 1);
-  h += `<div id="beChart" style="height:220px" role="img" aria-label="5-year breakeven inflation over the past two years"></div>`;
+  h += `<p class="howto"><b>How to read:</b> the market&rsquo;s expected yearly inflation over the next 5 years. A raise above this line is expected to gain buying power; below it, to lose it.</p><div id="beChart" style="height:220px" role="img" aria-label="5-year breakeven inflation over the past two years"></div>`;
   $("outlook").innerHTML = h;
   Plotly.react("beChart", [{x: hist.map(p => p[0]), y: hist.map(p => p[3]), type: "scatter", mode: "lines", line: {color: css("--series-1"), width: 2}, name: "5-yr breakeven", hovertemplate: "%{x|%d %b %Y}: %{y:.2f}%<extra></extra>"}],
     {margin: {l: 50, r: 10, t: 24, b: 30}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", font: {size: 11, color: css("--text-primary")},
