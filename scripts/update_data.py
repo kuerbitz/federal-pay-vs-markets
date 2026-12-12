@@ -150,6 +150,43 @@ def pay_tables():
     return gs, mil
 
 
+def next_raise(gs, mil, eci):
+    """Next year's raise for each pay system, from the best source available:
+       1. the official pay table for that year (if it exists, nothing to project),
+       2. data/next_raise.json if it names that year (latest official signal),
+       3. otherwise the formula in current law: the 12-month change in the ECI
+          (private wages and salaries) to September two years before the raise
+          (37 U.S.C. 1009 for the military; 5 U.S.C. 5303 sets GS base at that minus 0.5 point).
+    """
+    eci_q = dict(eci)
+    def eci_formula(year):
+        a, b = eci_q.get(f"{year - 3}-Q3"), eci_q.get(f"{year - 2}-Q3")
+        return None if a is None or b is None else round(100 * (b / a - 1), 1)
+    override = {}
+    path = os.path.join(ROOT, "data", "next_raise.json")
+    if os.path.exists(path):
+        override = json.load(open(path))
+    out = {}
+    last_gs = max(int(d[:4]) for cells in gs.values() for pts in cells.values() for d, _ in pts)
+    last_mil = max(int(d[:4]) for cells in mil.values() for pts in cells.values() for d, _ in pts)
+    for key, last in (("gs", last_gs), ("military", last_mil)):
+        year = last + 1
+        f = eci_formula(year)
+        if override.get("year") == year and key in override:
+            o = override[key]
+            out[key] = {"year": year, "status": o["status"], "source": o["source"], "basis": "announced",
+                        "rules": o.get("rules") or [{"grades": "all GS grades and steps", "match": ".*", "pct": o["pct"]}]}
+        else:
+            pct = f if key == "military" else (None if f is None else round(f - 0.5, 1))
+            out[key] = {"year": year, "basis": "formula",
+                        "status": "default under current law (ECI formula); replaced by the official table when published",
+                        "source": f"BLS ECI, private wages and salaries, 12 months to Sep {year - 2}: {f}%",
+                        "rules": [{"grades": "all grades", "match": ".*", "pct": pct}]}
+        out[key]["eci_formula_pct"] = f
+    print("next raise:", {k: (v["year"], v["basis"], [r["pct"] for r in v["rules"]]) for k, v in out.items()})
+    return out
+
+
 def main():
     old = {}
     path = os.path.join(ROOT, "data", "data.json")
@@ -170,6 +207,7 @@ def main():
             else:
                 raise
     out["gs"], out["mil"] = pay_tables()
+    out["next_raise"] = next_raise(out["gs"], out["mil"], out["eci"])
     out["warnings"] = WARN
     with open(path, "w") as f:
         json.dump(out, f, separators=(",", ":"))

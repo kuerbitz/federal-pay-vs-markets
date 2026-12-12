@@ -44,7 +44,7 @@ select, .seg button { font: inherit; font-size: .92rem; padding: 5px 8px; border
 .seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
 .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
-.tile .k { font-size: .78rem; color: var(--text-secondary); }
+.tile .k { font-size: .8rem; min-height: 2.4em; color: var(--text-secondary); }
 .tile .v { font-size: 1.6rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .tile .n { font-size: .78rem; color: var(--text-secondary); }
 .swatch { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
@@ -68,7 +68,11 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
 <div class="viz-root">
 <main>
   <h1>Federal Pay vs. Markets</h1>
-  <p class="sub">Has military and federal civilian (GS) base pay kept up with prices, private-sector wages, and the TSP funds both groups invest in? A live look at 2004&ndash;2027.</p>
+  <p class="sub">How military and federal civilian (GS) base pay have grown since 2003, compared with prices, private-sector wages, and the TSP funds both groups invest in. Updated automatically from official data.</p>
+  <div class="card intro">
+    <p><b>Who this is for.</b> A service member thinking about leaving for a GS job who wants to know how each pay table has treated people over time. A federal employee checking whether raises have kept up with prices. Anyone weighing claims that the military is underpaid or that federal civilians are overpaid, who wants the raise-by-raise record instead of a talking point.</p>
+    <p><b>What is counted: base pay only.</b> Military basic pay and the GS base pay schedule. <b>Not included:</b> military housing and food allowances (BAH, BAS), GS locality pay, special and incentive pays, bonuses, and retirement or health benefits. So the page compares how each pay <i>table</i> has grown, not which job pays more in total. Details in <a href="#methods">Method</a>.</p>
+  </div>
   <p class="status" id="status">Loading data&hellip;</p>
 
   <div class="card">
@@ -78,37 +82,36 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
       <label>GS grade <select id="gsGrade"></select></label>
       <label>GS step <select id="gsStep"></select></label>
       <label>Show <span class="seg" id="modeSeg"><button data-v="real" aria-pressed="true">Real (after inflation)</button><button data-v="nominal" aria-pressed="false">Nominal</button></span></label>
-      <label>2027 military raise <span class="seg" id="scenSeg"><button data-v="house" aria-pressed="true">7-6-5% (President / House)</button><button data-v="senate" aria-pressed="false">3.6% (Senate)</button></span></label>
     </div>
   </div>
 
   <div class="tiles" id="tiles"></div>
 
-  <h2>Cumulative growth since Dec 31, 2003</h2>
-  <p class="note">Each line is <span class="formula">100 &times; ln(value<sub>t</sub> / value<sub>Dec 31, 2003</sub>)</span>: the cumulative continuously compounded (log) change, in percent. Log changes add, so in <b>Real</b> mode each line is simply its nominal line minus the CPI line. Dashed segments are 2027 projections. Click a legend entry to show or hide it.</p>
-  <h3>Pay vs. prices and private-sector wages</h3>
-  <div class="card"><div id="chart" role="img" aria-label="Line chart of cumulative log growth of the selected military and GS pay cells, CPI and ECI since 2003, with 2027 projections"></div></div>
-  <h3>Pay vs. the TSP funds both groups can invest in</h3>
+  <h2>How much has pay grown since 2003?</h2>
+  <p class="note">Each line is <span class="formula">100 &times; ln(value<sub>t</sub> / value<sub>Dec 31, 2003</sub>)</span>: the cumulative continuously compounded (log) change, in percent. Log changes add, so in <b>Real</b> mode each line is simply its nominal line minus the CPI line. Dashed segments are next year&rsquo;s projection (the grey band). Click a legend entry to show or hide it.</p>
+  <h3>Your selected pay vs. prices (CPI) and private-sector wages (ECI)</h3>
+  <div class="card"><div id="chart" role="img" aria-label="Line chart of cumulative log growth of the selected military and GS pay cells, CPI and ECI since 2003, with next year's projection"></div></div>
+  <h3>Your selected pay vs. the TSP funds both groups can invest in</h3>
   <div class="card"><div id="chart2" role="img" aria-label="Line chart of cumulative log growth of the selected pay cells and the TSP G, F, C, S and I funds since 2003"></div></div>
 
-  <h2>What the numbers say</h2>
+  <h2>Key takeaways</h2>
   <div class="card" id="findings"></div>
 
-  <h2>Year by year (December to December)</h2>
+  <h2>Raises, inflation and fund returns, year by year</h2>
   <p class="note">All figures are continuously compounded rates, %/yr: <span class="formula">ln(Dec 31 value / prior Dec 31 value)</span>. A raise effective Jan 1 (or a mid-year raise such as April 2025) is counted in the calendar year it took effect. Real = nominal &minus; CPI. <span id="ytdNote"></span></p>
   <div class="card scroll"><table id="annual"></table></div>
 
-  <h2>TSP funds: return, risk, and Sharpe ratio</h2>
+  <h2>TSP funds: how much return for how much risk?</h2>
   <p class="note">From daily share prices (NAV) on tsp.gov, Dec 31, 2003 to the latest close. TSP prices already include reinvested income, so no dividend adjustment is needed. Daily log return <span class="formula">r = ln(P<sub>t</sub>/P<sub>t&minus;1</sub>)</span>; volatility <span class="formula">&sigma; = stdev(r) &times; &radic;252</span>; Sharpe <span class="formula">(R<sub>p</sub> &minus; r<sub>f</sub>) / &sigma;<sub>p</sub></span>, with the G Fund (the TSP's own risk-free Treasury fund) as r<sub>f</sub>.</p>
   <div class="card scroll"><table id="funds"></table></div>
 
-  <h2>2027: what markets expect</h2>
+  <h2 id="nextTitle">Next year: will the raise beat expected inflation?</h2>
   <div class="card" id="outlook"></div>
 
-  <h2>Method, assumptions and sources</h2>
+  <h2 id="methods">Method, assumptions and sources</h2>
   <div class="card" id="method">
     <h3>What is compared</h3>
-    <p><b>Base pay only.</b> Military basic pay (monthly, DFAS tables) and the GS base schedule (annual, OPM tables), following one table cell (e.g. E-6 with over 10 years, or GS-11 step 5) through time. This measures what policy did to the pay table, not an individual's career (promotions and step increases are excluded). It also excludes military housing and food allowances (BAH, BAS) and GS locality pay. Locality pay rose in most years, so GS base pay understates total civilian pay growth in those years; in years locality was frozen (2014&ndash;15, 2021, 2026, and 2027 if the freeze holds) the two grow at the same rate. General and flag officers (O-7 to O-10) are omitted because their pay is capped by the Executive Schedule.</p>
+    <p><b>Base pay only.</b> Military basic pay (monthly, DFAS tables) and the GS base schedule (annual, OPM tables), following one table cell (e.g. E-6 with over 10 years, or GS-11 step 5) through time. This measures what policy did to the pay table, not an individual's career (promotions and step increases are excluded). It also excludes military housing and food allowances (BAH, BAS) and GS locality pay. Locality pay rose in most years, so GS base pay understates total civilian pay growth in those years; in years locality was frozen (2014&ndash;15, 2021, 2026) the two grow at the same rate. General and flag officers (O-7 to O-10) are omitted because their pay is capped by the Executive Schedule.</p>
     <h3>Course conventions</h3>
     <p>Every return and rate is continuously compounded (log) and effective. Annual averages are geometric (GMRR), computed as <span class="formula">ln(end/start) / years</span>; the arithmetic mean (AMRR) is shown beside it so any gap is visible. Treasury yields are semiannual bond-equivalent and are converted with <span class="formula">r<sub>cc</sub> = 2 &middot; ln(1 + y/2)</span>.</p>
     <h3>Assumptions (also shown where they are used)</h3>
@@ -117,11 +120,12 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
     <ul>
       <li><b>Military basic pay:</b> Defense Finance and Accounting Service (DFAS) pay-table files, 2003&ndash;present. DFAS blocks automated downloads, so earlier files are retrieved from public archives of the dfas.mil and militarypay.defense.gov originals (University of North Texas CyberCemetery; Internet Archive). April 2025 table: U.S. Navy copy (navy.com) of the DFAS table.</li>
       <li><b>GS base pay:</b> U.S. Office of Personnel Management (OPM) salary tables, 2003&ndash;present (opm.gov or archived copies).</li>
+      <li><b>Both pay tables, some years:</b> the President's annual pay Executive Order (&ldquo;Adjustments of Certain Rates of Pay&rdquo;), Schedule 1 (GS) and the uniformed-services schedule, from the Federal Register public-inspection copy or the White House. New years are found automatically through the Federal Register API.</li>
       <li><b>Inflation:</b> Bureau of Labor Statistics, CPI-U all items, U.S. city average, not seasonally adjusted (series CUUR0000SA0), via the BLS public API.</li>
       <li><b>Private wages:</b> BLS Employment Cost Index, wages and salaries, private industry (CIU2020000000000I). By law this index sets the default size of both the military and the GS raise.</li>
       <li><b>TSP funds:</b> tsp.gov share-price history (G, F, C, S, I funds).</li>
       <li><b>Market inflation forecast:</b> U.S. Treasury daily par yield curve and real (TIPS) yield curve: 5-year breakeven = nominal &minus; real.</li>
-      <li><b>2027 raises:</b> the President's August 2026 alternative pay plan (civilian freeze; 5&ndash;7% military), the House FY2027 NDAA (7-6-5% military), the Senate Armed Services Committee FY2027 NDAA (3.6% military). Congressional Research Service, <i>FY2027 NDAA: Military Basic Pay Raise Proposal</i> (IN12706).</li>
+      <li id="raiseSrc"></li>
     </ul>
     <p class="note">Code, data files and the saved original pay tables: <a href="https://github.com/kuerbitz/federal-pay-vs-markets">github.com/kuerbitz/federal-pay-vs-markets</a>. Not financial advice.</p>
   </div>
@@ -139,22 +143,27 @@ const pct = (x, d = 1) => (x == null || !isFinite(x)) ? "&ndash;" : fmt(x, d) + 
 const signCls = x => x == null ? "" : (x < 0 ? "neg" : "pos");
 const usd = x => "$" + x.toLocaleString("en-US", {minimumFractionDigits: 0, maximumFractionDigits: 0});
 
-// 2027 raise scenarios (rates as printed in each proposal; converted to log form when used)
-const TIERS = {
-  house:  g => /^E-[1-5]$/.test(g) ? 0.07 : (/^O-[4-6]$/.test(g) ? 0.05 : 0.06),
-  senate: g => 0.036,
-};
-const GS_2027 = 0.0;           // President's alternative pay plan: base and locality unchanged from 2026
-const ASSUMPTIONS = [
-  "2027 GS raise = 0% (President's alternative pay plan, Aug 2026). Congress can still change it; the official 2027 OPM table replaces this projection automatically once published.",
-  "2027 military raise: 7% for E-1 to E-5, 6% for E-6 to O-3, 5% for O-4 and above (President / House), or 3.6% for all (Senate). Warrant officers are not named in the CRS summary of the 7-6-5 plan; they are shown at the middle tier (6%). Replaced by the official DFAS table once published.",
-  "2027 inflation = the 5-year Treasury breakeven rate (continuously compounded), the shortest market inflation forecast the Treasury publishes. It is a 5-year average and includes a small inflation-risk premium, so it is an approximation for 2027 alone.",
-  "Risk-free rate for Sharpe ratios = the G Fund's own return (a Treasury security that cannot lose value).",
-  "Year 2026 inflation and fund returns run to the latest available month or day (year-to-date), not a full calendar year.",
-];
+// Next year's raise: from data.json "next_raise" (official table > latest announced rate > formula in current law)
+function raisePct(sys, grade) {
+  for (const r of D.next_raise[sys].rules) if (new RegExp(r.match).test(grade)) return r.pct;
+  return null;
+}
+function nextYear() { return D.next_raise.military.year; }
+function assumptions() {
+  const m = D.next_raise.military, g = D.next_raise.gs;
+  const rules = m.rules.map(r => `${r.pct.toFixed(1)}% for ${r.grades}`).join("; ");
+  return [
+    `${m.year} military raise: ${rules}. Basis: ${m.status}. When DFAS/the Federal Register publish the official ${m.year} table, the site switches to it automatically.`,
+    `${g.year} GS base raise: ${g.rules[0].pct.toFixed(1)}%. Basis: ${g.status}. Replaced automatically by the official OPM table once published.`,
+    `For later years, until an official rate is announced, the site uses the formula in current law: the military raise equals the 12-month growth of the Employment Cost Index (private wages and salaries) to September two years earlier (this formula reproduces every enacted military raise from 2021 to 2026); the GS base default is that figure minus 0.5 point.`,
+    `Next year's inflation = the 5-year Treasury breakeven rate (continuously compounded), the shortest market inflation forecast the Treasury publishes. It is a 5-year average and includes a small inflation-risk premium, so it is an approximation for one year.`,
+    "Risk-free rate for Sharpe ratios = the G Fund's own return (a Treasury security that cannot lose value).",
+    "The current year's inflation and fund returns run to the latest available month or day (year-to-date), not a full calendar year.",
+  ];
+}
 
 let D, CPI, ECI;
-const state = {mode: "real", scen: "house"};
+const state = {mode: "real"};
 
 function stepAt(series, date) {           // series: [[iso date, value]] sorted; value in effect on `date`
   let v = null;
@@ -176,12 +185,14 @@ function load() {
     .map(g => `<option ${g === "GS-11" ? "selected" : ""}>${g}</option>`).join("");
   $("gsStep").innerHTML = [...Array(10)].map((_, i) => `<option ${i === 4 ? "selected" : ""}>Step ${i + 1}</option>`).join("");
   fillYos();
-  $("assumptions").innerHTML = ASSUMPTIONS.map(a => `<li>${a}</li>`).join("");
+  $("assumptions").innerHTML = assumptions().map(a => `<li>${a}</li>`).join("");
+  const m = D.next_raise.military, g = D.next_raise.gs;
+  $("raiseSrc").innerHTML = `<b>Next year&rsquo;s raises (${m.year}):</b> military &mdash; ${m.source}; GS &mdash; ${g.source}.`;
   const last = D.tsp["C Fund"].at(-1)[0];
   $("status").innerHTML = `Data refreshed ${D.updated_utc}. Latest: TSP prices ${last}, CPI ${D.cpi.at(-1)[0]}, ECI ${D.eci.at(-1)[0]}, Treasury yields ${D.breakeven.at(-1)[0]}.` +
     (D.warnings && D.warnings.length ? ` <span class="warn">Note: ${D.warnings.join("; ")}</span>` : "");
   for (const id of ["milGrade", "milYos", "gsGrade", "gsStep"]) $(id).addEventListener("change", () => { if (id === "milGrade") fillYos(); render(); });
-  for (const [seg, key] of [["modeSeg", "mode"], ["scenSeg", "scen"]])
+  for (const [seg, key] of [["modeSeg", "mode"]])
     $(seg).querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
       state[key] = b.dataset.v;
       $(seg).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -206,16 +217,13 @@ function paySeries() {
   return {g, y, gg, st, mil, gs};
 }
 function projections(P) {
-  // 2027: only if no official 2027 table yet
-  const out = {};
+  // next year's raise, only while the official table for that year is not yet published
+  const out = {}, NY = nextYear();
   const milLast = P.mil.at(-1), gsLast = P.gs.at(-1);
-  out.mil = milLast[0] < "2027-01-01" ? [["2027-01-01", milLast[1] * (1 + TIERS[state.scen](P.g))]] : [];
-  out.gs = gsLast[0] < "2027-01-01" ? [["2027-01-01", gsLast[1] * (1 + GS_2027)]] : [];
-  const be = D.breakeven.at(-1)[3] / 100;                    // cc rate, per year
-  const cpiLast = CPI.at(-1);
-  const t = (Date.parse("2027-12-31") - Date.parse(cpiLast[0])) / 864e5 / 365.25;
-  out.cpiEnd = cpiLast[1] * Math.exp(be * t);
-  out.be = be;
+  out.mil = milLast[0] < `${NY}-01-01` ? [[`${NY}-01-01`, milLast[1] * (1 + raisePct("military", P.g) / 100)]] : [];
+  out.gs = gsLast[0] < `${NY}-01-01` ? [[`${NY}-01-01`, gsLast[1] * (1 + raisePct("gs", P.gg) / 100)]] : [];
+  out.be = D.breakeven.at(-1)[3] / 100;                    // cc rate, per year
+  out.year = NY;
   return out;
 }
 
@@ -268,14 +276,14 @@ function render() {
     add(`TSP ${f}`, cum(pts, b, real), css(fundColors[f]), null, {visible: f === "S Fund" || f === "I Fund" ? "legendonly" : true, line: {color: css(fundColors[f]), width: 1.5}});
   }
   const fundTraces = traces.splice(payTraces);
-  // 2027 projections (dashed)
-  const pend = "2027-12-31";
+  // next-year projections (dashed)
+  const NY = proj.year, pend = `${NY}-12-31`, ny1 = `${NY}-01-01`;
   const c0 = cpiAt(base);
   const cpiProj = d => { const c1 = CPI.at(-1); const t = (Date.parse(d) - Date.parse(c1[0])) / 864e5 / 365.25; return c1[1] * Math.exp(proj.be * Math.max(t, 0)); };
   const projLine = (series, extra, b) => {
     const lastD = real ? cpiLastDate : end;
     const v0 = stepAt(series, lastD), v1 = extra.length ? extra[0][1] : v0;
-    const pts = [[lastD, v0], ["2027-01-01", v0], ["2027-01-01", v1], [pend, v1]];
+    const pts = [[lastD, v0], [ny1, v0], [ny1, v1], [pend, v1]];
     return pts.map(([d, v]) => [d, 100 * LN(v / b) - (real ? 100 * LN(cpiProj(d < lastD ? lastD : d) / c0) + 0 : 0)]);
   };
   if (real) {
@@ -283,7 +291,7 @@ function render() {
     const months = []; let d = cpiLastDate;
     while (d < pend) { const dt = new Date(d + "T00:00:00Z"); d = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 2, 0)).toISOString().slice(0, 10); months.push(d); }
     const pr = (series, extra, b) => [cpiLastDate, ...months].map(dd => {
-      const v = dd >= "2027-01-01" && extra.length ? extra[0][1] : stepAt(series, dd);
+      const v = dd >= ny1 && extra.length ? extra[0][1] : stepAt(series, dd);
       return [dd, 100 * LN(v / b) - 100 * LN(cpiProj(dd) / c0)];
     });
     add(`${milName} (projected)`, pr(P.mil, proj.mil, milBase), css("--series-1"), "dash", {showlegend: false});
@@ -294,14 +302,14 @@ function render() {
     add("CPI-U (projected from breakeven)", [[cpiLastDate, 100 * LN(CPI.at(-1)[1] / c0)], [pend, 100 * LN(cpiProj(pend) / c0)]], css("--ref"), "dot", {showlegend: false, line: {color: css("--ref"), width: 1, dash: "dot"}});
   }
   const layout = {
-    margin: {l: 56, r: 12, t: 10, b: 40}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+    margin: {l: 56, r: 12, t: 26, b: 40}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
     font: {family: "system-ui, sans-serif", size: 12, color: css("--text-primary")},
-    xaxis: {gridcolor: css("--grid"), linecolor: css("--border"), range: ["2003-12-01", "2028-01-31"]},
+    xaxis: {gridcolor: css("--grid"), linecolor: css("--border"), range: ["2003-12-01", `${NY + 1}-01-31`]},
     yaxis: {gridcolor: css("--grid"), zerolinecolor: css("--text-secondary"), ticksuffix: "%",
-            title: {text: real ? "Cumulative real log change since 2003 (%)" : "Cumulative log change since 2003 (%)", font: {size: 12, color: css("--text-secondary")}}},
+            title: {text: real ? "Growth since 2003, after inflation (cumulative log %)" : "Growth since 2003, before inflation (cumulative log %)", font: {size: 12, color: css("--text-secondary")}}},
     legend: {orientation: "h", y: -0.12, font: {size: 11}}, hovermode: "x unified",
-    shapes: [{type: "rect", x0: "2027-01-01", x1: pend, y0: 0, y1: 1, yref: "paper", fillcolor: css("--grid"), opacity: .5, line: {width: 0}, layer: "below"}],
-    annotations: [{x: pend, xanchor: "right", y: 1, yref: "paper", text: "2027 projected", showarrow: false, font: {size: 11, color: css("--text-secondary")}, yanchor: "bottom"}],
+    shapes: [{type: "rect", x0: ny1, x1: pend, y0: 0, y1: 1, yref: "paper", fillcolor: css("--grid"), opacity: .5, line: {width: 0}, layer: "below"}],
+    annotations: [{x: pend, xanchor: "right", y: 1, yref: "paper", text: `${NY} projected`, showarrow: false, font: {size: 11, color: css("--text-secondary")}, yanchor: "bottom"}],
   };
   Plotly.react("chart", traces, layout, {displayModeBar: false, responsive: true});
   const pay2 = traces.slice(0, 2).map(t => ({...t, line: {...t.line, width: 2.5}}));
@@ -332,10 +340,10 @@ function annual(P, proj) {
     row.milReal = row.mil - row.cpi; row.gsReal = row.gs - row.cpi;
     yrs.push(row);
   }
-  // projected 2027 row
-  const p = {year: 2027, proj: true};
-  p.mil = 100 * LN((proj.mil.length ? proj.mil[0][1] : stepAt(P.mil, "2027-12-31")) / stepAt(P.mil, "2026-12-31"));
-  p.gs = 100 * LN((proj.gs.length ? proj.gs[0][1] : stepAt(P.gs, "2027-12-31")) / stepAt(P.gs, "2026-12-31"));
+  // projected next-year row
+  const NY = proj.year, p = {year: NY, proj: true};
+  p.mil = 100 * LN((proj.mil.length ? proj.mil[0][1] : stepAt(P.mil, `${NY}-12-31`)) / stepAt(P.mil, `${NY - 1}-12-31`));
+  p.gs = 100 * LN((proj.gs.length ? proj.gs[0][1] : stepAt(P.gs, `${NY}-12-31`)) / stepAt(P.gs, `${NY - 1}-12-31`));
   p.cpi = 100 * proj.be; p.milReal = p.mil - p.cpi; p.gsReal = p.gs - p.cpi;
   // full-period GMRR (Dec 31 2003 -> latest) and AMRR over complete years
   const full = yrs.filter(r => !r.partial);
@@ -361,7 +369,7 @@ function renderAnnual(A) {
   let h = `<thead><tr><th>Year</th>${cols.map(c => `<th>${c[1]}<br>(%/yr)</th>`).join("")}</tr></thead><tbody>`;
   for (const r of A.yrs) h += `<tr><td>${r.year}${r.partial ? " YTD" : ""}</td>${cols.map(c => cell(r[c[0]], c[0])).join("")}</tr>`;
   const p = A.p;
-  h += `<tr class="proj"><td>2027 projected</td>${cols.map(c => ["mil", "gs", "cpi", "milReal", "gsReal"].includes(c[0]) ? cell(p[c[0]], c[0]) : "<td>&ndash;</td>").join("")}</tr>`;
+  h += `<tr class="proj"><td>${p.year} projected</td>${cols.map(c => ["mil", "gs", "cpi", "milReal", "gsReal"].includes(c[0]) ? cell(p[c[0]], c[0]) : "<td>&ndash;</td>").join("")}</tr>`;
   h += `<tr class="sum"><td>GMRR, Dec 2003&ndash;latest</td>${cols.map(c => cell(A.g[c[0]], c[0])).join("")}</tr>`;
   h += `<tr><td>AMRR, ${A.nFull} full years</td>${cols.map(c => cell(A.am[c[0]], c[0])).join("")}</tr></tbody>`;
   $("annual").innerHTML = h;
@@ -404,10 +412,10 @@ function renderTiles(P, A, proj) {
   const C = S.rows.find(r => r.f === "C Fund"), Gf = S.rows.find(r => r.f === "G Fund");
   const t = (k, v, n, cls = "") => `<div class="tile"><div class="k">${k}</div><div class="v ${cls}">${v}</div><div class="n">${n}</div></div>`;
   $("tiles").innerHTML =
-    t(`<span class="swatch" style="background:${css("--series-1")}"></span>Military ${P.g}, ${P.y} yrs`, pct(A.g.milReal, 2), `real GMRR per year since 2003 (nominal ${pct(A.g.mil, 2)})`, signCls(A.g.milReal)) +
-    t(`<span class="swatch" style="background:${css("--series-2")}"></span>${P.gg} ${P.st}`, pct(A.g.gsReal, 2), `real GMRR per year since 2003 (nominal ${pct(A.g.gs, 2)})`, signCls(A.g.gsReal)) +
-    t("CPI inflation", pct(A.g.cpi, 2), "GMRR per year since 2003") +
-    t(`<span class="swatch" style="background:${css("--series-6")}"></span>TSP C Fund (S&amp;P 500)`, pct(C.real, 2), `real GMRR per year; Sharpe ${fmt(C.sharpe, 2)}`, signCls(C.real));
+    t(`<span class="swatch" style="background:${css("--series-1")}"></span>Military ${P.g}, ${P.y} yrs: pay growth after inflation`, pct(A.g.milReal, 2), `per year since 2003 (GMRR). Before inflation: ${pct(A.g.mil, 2)}/yr`, signCls(A.g.milReal)) +
+    t(`<span class="swatch" style="background:${css("--series-2")}"></span>${P.gg} ${P.st}: pay growth after inflation`, pct(A.g.gsReal, 2), `per year since 2003 (GMRR). Before inflation: ${pct(A.g.gs, 2)}/yr`, signCls(A.g.gsReal)) +
+    t("Inflation (CPI-U)", pct(A.g.cpi, 2), "per year since 2003 (GMRR)") +
+    t(`<span class="swatch" style="background:${css("--series-6")}"></span>TSP C Fund (S&amp;P 500): growth after inflation`, pct(C.real, 2), `per year since 2003 (GMRR); Sharpe ratio ${fmt(C.sharpe, 2)}`, signCls(C.real));
 }
 
 function renderFindings(P, A, proj) {
@@ -427,17 +435,16 @@ function renderFindings(P, A, proj) {
 }
 
 function renderOutlook(P, proj) {
-  const be = 100 * proj.be, bl = D.breakeven.at(-1);
-  const rows = [["E-1 to E-5", "E-5"], ["E-6 to O-3 (and W-1 to W-5*)", "E-6"], ["O-4 to O-6", "O-4"]];
-  const r = (raise) => 100 * LN(1 + raise) - be;
-  let h = `<p>The Treasury market's 5-year breakeven inflation rate on ${bl[0]} was <b>${pct(bl[3], 2)}/yr</b> (continuously compounded: nominal 5-yr yield ${pct(bl[1], 2)} &minus; real TIPS yield ${pct(bl[2], 2)}). Treating that as the market's inflation forecast for 2027, the expected real raise is <span class="formula">ln(1 + raise) &minus; breakeven</span>:</p>
-  <table><thead><tr><th>Group</th><th>2027 raise<br>(as enacted/proposed)</th><th>Raise<br>(log, %/yr)</th><th>Expected real raise<br>(%/yr)</th></tr></thead><tbody>`;
-  for (const [lab, g] of rows) for (const [sc, nm] of [["house", "President / House"], ["senate", "Senate"]]) {
-    const x = TIERS[sc](g);
-    h += `<tr><td>Military ${lab} &mdash; ${nm}</td><td>${(100 * x).toFixed(1)}%</td><td>${pct(100 * LN(1 + x), 2)}</td><td class="${signCls(r(x))}">${pct(r(x), 2)}</td></tr>`;
-  }
-  h += `<tr><td>GS (base and locality) &mdash; President's plan</td><td>${(100 * GS_2027).toFixed(1)}%</td><td>${pct(100 * LN(1 + GS_2027), 2)}</td><td class="${signCls(r(GS_2027))}">${pct(r(GS_2027), 2)}</td></tr></tbody></table>
-  <p class="note">*Warrant-officer tier is an assumption (see Method). A frozen salary is the purest case of the bond analogy: with a 0% raise, the expected real return on next year's paycheck is simply minus expected inflation.</p>`;
+  const be = 100 * proj.be, bl = D.breakeven.at(-1), NY = proj.year;
+  const m = D.next_raise.military, g = D.next_raise.gs;
+  $("nextTitle").textContent = `Next year (${NY}): will the raise beat expected inflation?`;
+  const r = pctRaise => 100 * LN(1 + pctRaise / 100) - be;
+  let h = `<p>The Treasury market's 5-year breakeven inflation rate on ${bl[0]} was <b>${pct(bl[3], 2)}/yr</b> (continuously compounded: nominal 5-yr yield ${pct(bl[1], 2)} &minus; real TIPS yield ${pct(bl[2], 2)}). Using that as the market's inflation forecast, the expected real raise is <span class="formula">ln(1 + raise) &minus; breakeven</span>:</p>
+  <table><thead><tr><th>Who</th><th>${NY} raise<br>(as printed)</th><th>Raise<br>(log, %/yr)</th><th>Expected real raise<br>(%/yr)</th></tr></thead><tbody>`;
+  for (const rule of m.rules) h += `<tr><td>Military, ${rule.grades}</td><td>${rule.pct.toFixed(1)}%</td><td>${pct(100 * LN(1 + rule.pct / 100), 2)}</td><td class="${signCls(r(rule.pct))}">${pct(r(rule.pct), 2)}</td></tr>`;
+  for (const rule of g.rules) h += `<tr><td>GS, ${rule.grades}</td><td>${rule.pct.toFixed(1)}%</td><td>${pct(100 * LN(1 + rule.pct / 100), 2)}</td><td class="${signCls(r(rule.pct))}">${pct(r(rule.pct), 2)}</td></tr>`;
+  h += `</tbody></table>
+  <p class="note"><b>Status of these rates.</b> Military: ${m.status}. GS: ${g.status}. Once the official ${NY} tables are published, the projection is replaced by the real tables and this section moves on to ${NY + 1}. A 0% raise is the purest case of the bond analogy: the expected real return on next year's paycheck is simply minus expected inflation.</p>`;
   const hist = D.breakeven.filter((p, i) => i % 2 === 0 || i === D.breakeven.length - 1);
   h += `<div id="beChart" style="height:220px" role="img" aria-label="5-year breakeven inflation over the past two years"></div>`;
   $("outlook").innerHTML = h;

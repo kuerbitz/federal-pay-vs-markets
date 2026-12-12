@@ -153,14 +153,42 @@ for _y, _doc in EO_DOCS.items():
     MIL[_k] = MIL.get(_k, []) + _eo
 
 
+def eo_discover(year):
+    """Find the pay Executive Order that sets rates for `year` (usually signed in December of the
+    year before) through the Federal Register API; return its text PDF (public-inspection copy)."""
+    q = urllib.parse.urlencode({
+        "conditions[term]": '"Adjustments of Certain Rates of Pay"',
+        "conditions[type][]": "PRESDOCU",
+        "conditions[presidential_document_type]": "executive_order",
+        "conditions[publication_date][gte]": f"{year - 1}-11-01",
+        "conditions[publication_date][lte]": f"{year}-06-30",
+        "fields[]": ["publication_date", "public_inspection_pdf_url", "title"],
+        "order": "newest", "per_page": "10"}, doseq=True)
+    try:
+        docs = json.loads(http("https://www.federalregister.gov/api/v1/documents.json?" + q))["results"]
+    except Exception as e:
+        print(f"    Federal Register lookup failed for {year}: {e}")
+        return []
+    urls = [d["public_inspection_pdf_url"] for d in docs if d.get("public_inspection_pdf_url")]
+    print(f"    Federal Register: {len(urls)} pay order(s) for {year}")
+    return urls
+
+
 def gs_candidates_all(y):
-    return gs_candidates(y) + (EO_EXTRA.get(y, []) + [PI.format(EO_DOCS[y])] if y in EO_DOCS else [])
+    extra = EO_EXTRA.get(y, []) + [PI.format(EO_DOCS[y])] if y in EO_DOCS else []
+    if y > max(EO_DOCS):
+        extra = eo_discover(y)
+    return gs_candidates(y) + extra
 
 
 if __name__ == "__main__":
+    # future years: find the new pay Executive Order automatically (no code change needed)
+    for _y in range(max(EO_DOCS) + 1, time.gmtime().tm_year + 2):
+        if not os.path.exists(os.path.join(RAW, "military", f"MIL_{_y}.pdf")):
+            MIL[f"MIL_{_y}.pdf"] = eo_discover(_y)
     for name, cands in MIL.items():
         eo = [c for c in cands if "federalregister" in c or "whitehouse" in c]
         fetch(name, eo + [c for c in cands if c not in eo], "military")
-    for y in range(2003, time.gmtime().tm_year + 1):
+    for y in range(2003, time.gmtime().tm_year + 2):   # through next year: tables appear in December
         fetch(f"GS_{y}.pdf", gs_candidates_all(y), "gs")
     sys.stdout.flush()

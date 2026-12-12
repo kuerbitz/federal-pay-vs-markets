@@ -1,0 +1,17 @@
+{
+  "_what_this_is": "Optional: the latest official signal for NEXT year's raise, used only until the official pay table for that year is published (then the real table replaces it automatically). If this file names a past year, the site falls back to the formula in current law (ECI-based). Rates are in percent, as printed.",
+  "year": 2027,
+  "military": {
+    "rules": [
+      {"grades": "O-4 and above", "match": "^O-([4-9]|10)$", "pct": 5.0},
+      {"grades": "E-1 to E-9, W-1 to W-5, O-1 to O-3", "match": ".*", "pct": 6.0}
+    ],
+    "status": "FY2027 NDAA final compromise text (Dec 8, 2026); awaiting final passage",
+    "source": "House Armed Services Committee, FY27 NDAA Final Summary, Dec 8, 2026"
+  },
+  "gs": {
+    "pct": 0.0,
+    "status": "President's alternative pay plan (Aug 2026): base and locality frozen; final executive order expected late December",
+    "source": "Alternative pay plan letter to Congress, House Document 119-189"
+  }
+}
