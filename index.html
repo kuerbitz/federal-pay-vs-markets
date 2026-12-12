@@ -133,27 +133,27 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
   <h3>Selected Pay vs. Prices (CPI) and Private Sector Wages (ECI)</h3>
   <div class="card"><div id="chart" role="img" aria-label="Line chart of cumulative log growth of the selected military and GS pay cells, CPI and ECI since 2003, with next year's projection"></div></div>
   <p class="howto"><b>How to read:</b> every line starts at 0 at the end of 2003. Above the dotted CPI line = grew faster than prices; below = lost buying power. Each step up is a raise.</p>
-  <h3>Selected Pay vs. the TSP Funds Both Groups Can Invest In</h3>
+  <h3>Selected Pay vs. Selected TSP Funds</h3>
   <div class="card"><div id="chart2" role="img" aria-label="Line chart of cumulative log growth of the selected pay cells and the TSP G, F, C, S and I funds since 2003"></div></div>
   <p class="howto"><b>How to read:</b> the higher a line ends, the more it grew since 2003. The gap between a fund and a pay line is how much faster the fund grew. Sharp drops are market crashes (2008, 2020, 2022).</p>
 
   <h2>Key Takeaways</h2>
   <div class="card" id="findings"></div>
 
-  <h2>Raises, Inflation and Fund Returns, Year by Year</h2>
+  <h2>Raises, Inflation, and Fund Returns, Year to Year</h2>
   <p class="note">All figures are continuously compounded rates, %/yr: <span class="formula">ln(Dec 31 value / prior Dec 31 value)</span>. A raise effective Jan 1 (or a mid-year raise such as April 2025) is counted in the calendar year it took effect. Real = nominal &minus; CPI. <span id="ytdNote"></span></p>
   <div class="card scroll"><table id="annual"></table></div>
   <p class="howto"><b>How to read:</b> one row per calendar year. In the &ldquo;real&rdquo; columns, green means that year&rsquo;s raise beat inflation and red means it did not.</p>
 
-  <h2>TSP Funds: How Much Return for How Much Risk?</h2>
+  <h2>TSP Funds Risk and Return</h2>
   <p class="note">From daily share prices (NAV) on tsp.gov, Dec 31, 2003 to the latest close. TSP prices already include reinvested income, so no dividend adjustment is needed. Daily log return <span class="formula">r = ln(P<sub>t</sub>/P<sub>t&minus;1</sub>)</span>; volatility <span class="formula">&sigma; = stdev(r) &times; &radic;252</span>; Sharpe <span class="formula">(R<sub>p</sub> &minus; r<sub>f</sub>) / &sigma;<sub>p</sub></span>, with the G Fund (the TSP's own risk-free Treasury fund) as r<sub>f</sub>.</p>
   <div class="card scroll"><table id="funds"></table></div>
   <p class="howto"><b>How to read:</b> GMRR is the fund&rsquo;s yearly growth; volatility is how much it swings; a higher Sharpe ratio means more return for the risk taken.</p>
 
-  <h2 id="nextTitle">Next Year: Will the Raise Beat Expected Inflation?</h2>
+  <h2 id="nextTitle">Will This Year&rsquo;s Raise Beat Expected Inflation?</h2>
   <div class="card" id="outlook"></div>
 
-  <h2 id="methods">Method, Assumptions and Sources</h2>
+  <h2 id="methods">Method, Assumptions, and Sources</h2>
   <div class="card" id="method">
     <h3>What Is Compared</h3>
     <p><b>Base pay only.</b> Military basic pay (monthly, DFAS tables) and the GS base schedule (annual, OPM tables), following one table cell (e.g. E-6 with over 10 years, or GS-11 step 5) through time. This measures what policy did to the pay table, not an individual's career (promotions and step increases are excluded). It also excludes military housing and food allowances (BAH, BAS) and GS locality pay. Locality pay rose in most years, so GS base pay understates total civilian pay growth in those years; in years locality was frozen (2014&ndash;15, 2021, 2026) the two grow at the same rate. General and flag officers (O-7 to O-10) are omitted because their pay is capped by the Executive Schedule.</p>
@@ -484,7 +484,6 @@ function renderFindings(P, A, proj) {
 function renderOutlook(P, proj) {
   const be = 100 * proj.be, bl = D.breakeven.at(-1), NY = proj.year;
   const m = D.next_raise.military, g = D.next_raise.gs;
-  $("nextTitle").textContent = `Next Year (${NY}): Will the Raise Beat Expected Inflation?`;
   const r = pctRaise => 100 * LN(1 + pctRaise / 100) - be;
   let h = `<p>The Treasury market's 5-year breakeven inflation rate on ${bl[0]} was <b>${pct(bl[3], 2)}/yr</b> (continuously compounded: nominal 5-yr yield ${pct(bl[1], 2)} &minus; real TIPS yield ${pct(bl[2], 2)}). Using that as the market's inflation forecast, the expected real raise is <span class="formula">ln(1 + raise) &minus; breakeven</span>:</p>
   <table><thead><tr><th>Who</th><th>${NY} raise<br>(as printed)</th><th>Raise<br>(log, %/yr)</th><th>Expected real raise<br>(%/yr)</th></tr></thead><tbody>`;
