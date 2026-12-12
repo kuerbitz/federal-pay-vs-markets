@@ -58,7 +58,7 @@ tr.proj td { color: var(--text-secondary); font-style: italic; }
 .neg { color: var(--bad); } .pos { color: var(--good); }
 .scroll { overflow-x: auto; }
 .note { font-size: .84rem; color: var(--text-secondary); }
-.formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86rem; background: var(--surface-0); padding: 2px 5px; border-radius: 4px; }
+.formula { white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86rem; background: var(--surface-0); padding: 2px 5px; border-radius: 4px; }
 .warn { border-left: 3px solid var(--series-4); padding-left: 10px; }
 a { color: var(--series-1); }
 details.guide { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; margin: 10px 0; }
@@ -111,6 +111,7 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
       <dt>Sharpe ratio</dt><dd>Extra return per unit of risk: <span class="formula">(fund return &minus; risk-free return) / volatility</span>. Higher is better. The G Fund is used as the risk-free return.</dd>
       <dt>TSP funds</dt><dd>The Thrift Savings Plan, the retirement plan for both service members and federal civilians. <b>G</b>: Treasury securities that cannot lose value. <b>F</b>: U.S. bonds. <b>C</b>: the S&amp;P 500 (large U.S. companies). <b>S</b>: smaller U.S. companies. <b>I</b>: international stocks.</dd>
       <dt>Breakeven inflation</dt><dd>The market&rsquo;s inflation forecast: the yield on a regular 5-year Treasury minus the yield on an inflation-protected one (TIPS). A raise above it is expected to gain buying power.</dd>
+      <dt>Chance it beats inflation</dt><dd>The probability that a raise turns out larger than next year&rsquo;s inflation, computed like the chance a binary option pays off: <span class="formula">N( (ln(1 + raise) &minus; breakeven) / &sigma; )</span>, where N is the standard normal distribution and &sigma; is how much yearly inflation has varied.</dd>
       <dt>TIPS</dt><dd>Treasury Inflation-Protected Securities: Treasury bonds whose value rises with the CPI, so their yield is a &ldquo;real&rdquo; (after-inflation) yield.</dd>
     </dl></div>
   </details>
@@ -135,7 +136,7 @@ footer { margin-top: 40px; font-size: .8rem; color: var(--text-secondary); }
   <p class="howto"><b>How to read:</b> every line starts at 0 at the end of 2003. Above the dotted CPI line = grew faster than prices; below = lost buying power. Each step up is a raise.</p>
   <h3>Selected Pay vs. Selected TSP Funds</h3>
   <div class="card"><div id="chart2" role="img" aria-label="Line chart of cumulative log growth of the selected pay cells and the TSP G, F, C, S and I funds since 2003"></div></div>
-  <p class="howto"><b>How to read:</b> the higher a line ends, the more it grew since 2003. The gap between a fund and a pay line is how much faster the fund grew. Sharp drops are market crashes (2008, 2020, 2022).</p>
+  <p class="howto"><b>How to read:</b> the higher a line ends, the more it grew since 2003. The gap between a fund and a pay line is how much faster the fund grew.</p>
 
   <h2>Key Takeaways</h2>
   <div class="card" id="findings"></div>
@@ -193,6 +194,18 @@ function raisePct(sys, grade) {
   for (const r of D.next_raise[sys].rules) if (new RegExp(r.match).test(grade)) return r.pct;
   return null;
 }
+function normCdf(z) {                 // standard normal CDF, N(z) (Abramowitz & Stegun 7.1.26, error < 1e-7)
+  const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2);
+  const erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z / 2);
+  return z >= 0 ? (1 + erf) / 2 : (1 - erf) / 2;
+}
+function inflationSigma() {             // sample std. dev. of Dec-to-Dec CPI log changes, 2004 to last full year
+  const dec = Object.fromEntries(D.cpi.filter(([ym]) => ym.endsWith("-12")).map(([ym, v]) => [+ym.slice(0, 4), v]));
+  const r = [];
+  for (let y = 2004; dec[y] && dec[y - 1]; y++) r.push(LN(dec[y] / dec[y - 1]));
+  const m = r.reduce((a, b) => a + b, 0) / r.length;
+  return {sigma: Math.sqrt(r.reduce((a, b) => a + (b - m) ** 2, 0) / (r.length - 1)), n: r.length, last: 2003 + r.length};
+}
 function nextYear() { return D.next_raise.military.year; }
 function assumptions() {
   const m = D.next_raise.military, g = D.next_raise.gs;
@@ -202,6 +215,7 @@ function assumptions() {
     `${g.year} GS base raise: ${g.rules[0].pct.toFixed(1)}%. Basis: ${g.status}. Replaced automatically by the official OPM table once published.`,
     `For later years, until an official rate is announced, the site uses the formula in current law: the military raise equals the 12-month growth of the Employment Cost Index (private wages and salaries) to September two years earlier (this formula reproduces every enacted military raise from 2021 to 2026); the GS base default is that figure minus 0.5 point.`,
     `Next year's inflation = the 5-year Treasury breakeven rate (continuously compounded), the shortest market inflation forecast the Treasury publishes. It is a 5-year average and includes a small inflation-risk premium, so it is an approximation for one year.`,
+    `Chance a raise beats inflation: next year's inflation is treated as normally distributed (in log terms) around the breakeven rate, with a standard deviation equal to that of yearly inflation since 2004 (${pct(100 * inflationSigma().sigma, 2)}/yr). Like Black-Scholes, this ignores fat tails and risk premiums, so read it as a rough guide.`,
     "Risk-free rate for Sharpe ratios = the G Fund's own return (a Treasury security that cannot lose value).",
     "The current year's inflation and fund returns run to the latest available month or day (year-to-date), not a full calendar year.",
   ];
@@ -485,10 +499,13 @@ function renderOutlook(P, proj) {
   const be = 100 * proj.be, bl = D.breakeven.at(-1), NY = proj.year;
   const m = D.next_raise.military, g = D.next_raise.gs;
   const r = pctRaise => 100 * LN(1 + pctRaise / 100) - be;
-  let h = `<p>The Treasury market's 5-year breakeven inflation rate on ${bl[0]} was <b>${pct(bl[3], 2)}/yr</b> (continuously compounded: nominal 5-yr yield ${pct(bl[1], 2)} &minus; real TIPS yield ${pct(bl[2], 2)}). Using that as the market's inflation forecast, the expected real raise is <span class="formula">ln(1 + raise) &minus; breakeven</span>:</p>
-  <table><thead><tr><th>Who</th><th>${NY} raise<br>(as printed)</th><th>Raise<br>(log, %/yr)</th><th>Expected real raise<br>(%/yr)</th></tr></thead><tbody>`;
-  for (const rule of m.rules) h += `<tr><td>Military, ${rule.grades}</td><td>${rule.pct.toFixed(1)}%</td><td>${pct(100 * LN(1 + rule.pct / 100), 2)}</td><td class="${signCls(r(rule.pct))}">${pct(r(rule.pct), 2)}</td></tr>`;
-  for (const rule of g.rules) h += `<tr><td>GS, ${rule.grades}</td><td>${rule.pct.toFixed(1)}%</td><td>${pct(100 * LN(1 + rule.pct / 100), 2)}</td><td class="${signCls(r(rule.pct))}">${pct(r(rule.pct), 2)}</td></tr>`;
+  const IS = inflationSigma();
+  const prob = pctRaise => 100 * normCdf((LN(1 + pctRaise / 100) - proj.be) / IS.sigma);
+  let h = `<p>The Treasury market's 5-year breakeven inflation rate on ${bl[0]} was <b>${pct(bl[3], 2)}/yr</b> (continuously compounded: nominal 5-yr yield ${pct(bl[1], 2)} &minus; real TIPS yield ${pct(bl[2], 2)}). Using that as the market's inflation forecast, the expected real raise is <span class="formula">ln(1 + raise) &minus; breakeven</span>.</p>
+  <p>The last column treats &ldquo;the raise beats inflation&rdquo; like a binary option and prices its chance with the N(d<sub>2</sub>) term of Black-Scholes: <span class="formula">P = N( (ln(1 + raise) &minus; breakeven) / &sigma; )</span>, where &sigma; = ${pct(100 * IS.sigma, 2)}/yr is how much yearly inflation has varied (standard deviation of Dec-to-Dec CPI log changes, 2004&ndash;${IS.last}).</p>
+  <table><thead><tr><th>Who</th><th>${NY} raise<br>(as printed)</th><th>Raise<br>(log, %/yr)</th><th>Expected real raise<br>(%/yr)</th><th>Chance it beats<br>inflation</th></tr></thead><tbody>`;
+  for (const rule of m.rules) h += `<tr><td>Military, ${rule.grades}</td><td>${rule.pct.toFixed(1)}%</td><td>${pct(100 * LN(1 + rule.pct / 100), 2)}</td><td class="${signCls(r(rule.pct))}">${pct(r(rule.pct), 2)}</td><td>${pct(prob(rule.pct), 0)}</td></tr>`;
+  for (const rule of g.rules) h += `<tr><td>GS, ${rule.grades}</td><td>${rule.pct.toFixed(1)}%</td><td>${pct(100 * LN(1 + rule.pct / 100), 2)}</td><td class="${signCls(r(rule.pct))}">${pct(r(rule.pct), 2)}</td><td>${pct(prob(rule.pct), 0)}</td></tr>`;
   h += `</tbody></table>
 `;
   const hist = D.breakeven.filter((p, i) => i % 2 === 0 || i === D.breakeven.length - 1);
